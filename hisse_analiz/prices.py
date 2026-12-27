@@ -1,10 +1,12 @@
 """Yahoo Finance günlük kapanışları. Kişisel kullanım içindir."""
 import json
+import time
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 
-URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=2y&interval=1d&events=split"
+URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?period1={}&period2={}&interval=1d&events=split"
 
 
 @dataclass
@@ -44,7 +46,10 @@ def parse(payload: dict) -> Prices:
     return Prices([d for d, _ in rows], [c for _, c in rows], sorted(splits))
 
 
-def fetch(ticker: str) -> Prices:
-    req = urllib.request.Request(URL.format(ticker), headers={"User-Agent": "Mozilla/5.0"})
+def fetch(ticker: str, span: str = "2y") -> Prices:
+    now = int(time.time())
+    start = 0 if span == "max" else now - 2 * 366 * 86400
+    url = URL.format(urllib.parse.quote(ticker), start, now)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return parse(json.load(resp))

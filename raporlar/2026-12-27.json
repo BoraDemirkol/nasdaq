@@ -1,5 +1,27 @@
 {
  "tarih": "2026-12-27",
+ "piyasa": {
+  "degerler": {
+   "vix": 14.819999694824219,
+   "oil": 80.62999725341797,
+   "oil_change": 0.16466840016905238,
+   "dollar": 106.05999755859375,
+   "dollar_change": 0.04636934609254717,
+   "y10": 5.0279998779296875,
+   "y10_change": 0.6559996604919434,
+   "y3m": 4.329999923706055,
+   "gold": 3651.5,
+   "gold_change": -0.10858575443587026
+  },
+  "ortam": {
+   "points": 0,
+   "name": "Nötr",
+   "advice": "Ayırdığın tutarı 3 aylık eşit parçaya böl.",
+   "reasons": [
+    "hiçbir gösterge eşiğini aşmadı"
+   ]
+  }
+ },
  "sektorler": {
   "yari_iletken": {
    "score": 54.22873900293255,

@@ -7,7 +7,7 @@ description: Beş sektördeki hisseleri tarar, güçlü adayları haber ve risk 
    (`.claude/agents/`). Kullanıcı alt ajan istemediyse adımları kendin yap.
 3. Haber notları yazıldıktan sonra `hisse-analiz tara` komutunu yeniden çalıştır; puanlar notlarla güncellenir.
 4. `hisse-analiz izle` ile önceki önerilerin QQQ karşısındaki sonucunu ekle.
-5. Sonucu şöyle ver: önce öne çıkan hisseler ve gerekçesi, sonra her birinin en büyük riski, sonra sektör sırası.
+5. Sonucu şöyle ver: önce piyasa ortamı ve önerilen parça sayısı, sonra öne çıkan hisseler ve gerekçesi, sonra her birinin en büyük riski, sonra sektör sırası.
    Puanın bir sıralama olduğunu ve kazanç garantisi vermediğini bir cümleyle belirt.
 
 Alım satım emri verme, aracı kurum hesabına bağlanma, ücretli abonelik başlatma.

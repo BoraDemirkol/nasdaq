@@ -10,6 +10,8 @@ pip install -e ".[test]"
 hisse-analiz tara                      # bütün sektörler, rapor raporlar/ klasörüne yazılır
 hisse-analiz tara --sektor uzay saglik # yalnızca seçilen sektörler
 hisse-analiz izle                      # geçmiş güçlü adayları QQQ ile karşılaştırır
+hisse-analiz piyasa                    # VIX, petrol, dolar ve faizle alım hızını önerir
+hisse-analiz sina                      # piyasa göstergelerini geçmiş veriyle yeniden sınar
 pytest
 ```
 
@@ -41,6 +43,29 @@ kendi bilgini verebilirsin. Claude Code içinde `/hisse-tara` haber ve risk ince
 | momentum_6m | 6 aylık fiyat değişimi |
 
 Uzay ve biyoinformatikte fiyat/kazanç kullanılmaz, çünkü şirketlerin çoğu zarar ediyor.
+
+## Alım zamanı
+
+Piyasa ortamı hisse puanını değiştirmez; ayrılan tutarın kaç parçada kullanılacağını önerir.
+
+| Gösterge | Etki |
+|---|---|
+| VIX 30 ve üstü | +2: panik dönemlerinden sonra getiri ortalamanın üstünde kalmış |
+| Petrol 6 ayda +%25 / -%25 | -1 / +1 |
+| Dolar endeksi 6 ayda +%5 / -%5 | -1 / +1 |
+| Tahvil faizi, vade farkı, altın | Yalnızca gösterilir; faizde tutarlı bir etki bulunmadı |
+
+Toplam artıysa "Elverişli" (2 parça), sıfırsa "Nötr" (3 parça), eksiyse "Temkinli" (6 parça) olur.
+27 Aralık 2026'daki sınamada QQQ'nun sonraki 6 aylık ortalama getirisi, temettü hariç:
+
+| Ortam | 2000 sonrası | 2010 sonrası |
+|---|---|---|
+| Elverişli | %12 | %15 |
+| Nötr | %6 | %9 |
+| Temkinli | %3 | %5 |
+
+Eşikler aynı geçmişe bakılarak seçildi ve ayrı dönem sayısı az (ortam başına 8-22). Gelecekte fark daha
+küçük olabilir. Temkinli dönemlerde bile getiri ortalamada artıdır; bu yüzden araç "alma" demez.
 
 ## Bilinen sınırlar
 

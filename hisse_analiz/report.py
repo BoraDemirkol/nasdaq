@@ -30,8 +30,40 @@ def cap_text(value) -> str:
     return "yok" if value is None else tr(f"{value / 1e9:,.1f}")
 
 
-def render(day, sectors, sector_scores, results, errors, notes) -> str:
-    lines = [f"# Hisse taraması, {day.isoformat()}", "", DISCLAIMER, "", "## Sektör sıralaması", "",
+def _change(value, unit="%") -> str:
+    if value is None:
+        return "yok"
+    number = 100 * value if unit == "%" else value
+    text = tr(f"{abs(number):.1f}" if unit == "%" else f"{abs(number):.2f}")
+    sign = "-" if number < 0 else "+"
+    return f"{sign}%{text}" if unit == "%" else f"{sign}{text} puan"
+
+
+def market_section(market) -> list[str]:
+    lines = ["## Piyasa ortamı ve alım zamanı", ""]
+    if market is None:
+        return lines + ["Göstergeler bu taramada alınamadı.", ""]
+    r, v = market
+    level = lambda x, d=1: "yok" if x is None else tr(f"{x:,.{d}f}")
+    if v is None:
+        lines += ["Göstergelerden biri eksik olduğu için ortam değerlendirilmedi.", ""]
+    else:
+        lines += [f"**{v.name}.** {v.advice} Neden: {'; '.join(v.reasons)}.", ""]
+    curve = None if r.y10 is None or r.y3m is None else r.y10 - r.y3m
+    lines += ["| Gösterge | Şimdi | 6 aylık değişim | Karara etkisi |", "|---|---|---|---|",
+              f"| VIX (korku endeksi) | {level(r.vix)} | | 30 ve üstü olumlu |",
+              f"| Petrol, WTI ($) | {level(r.oil)} | {_change(r.oil_change)} | +%25 olumsuz, -%25 olumlu |",
+              f"| Dolar endeksi | {level(r.dollar)} | {_change(r.dollar_change)} | +%5 olumsuz, -%5 olumlu |",
+              f"| ABD 10 yıllık faiz (%) | {level(r.y10, 2)} | {_change(r.y10_change, 'puan')} | yalnızca bilgi |",
+              f"| 10 yıl - 3 ay faiz farkı (puan) | {level(curve, 2)} | | yalnızca bilgi |",
+              f"| Altın ($) | {level(r.gold, 0)} | {_change(r.gold_change)} | yalnızca bilgi |", "",
+              "Bu bölüm hisse puanlarını değiştirmez, yalnızca alımın kaç parçaya bölüneceğini önerir.", ""]
+    return lines
+
+
+def render(day, sectors, sector_scores, results, errors, notes, market=None) -> str:
+    lines = [f"# Hisse taraması, {day.isoformat()}", "", DISCLAIMER, "",
+             *market_section(market), "## Sektör sıralaması", "",
              "| Sektör | Puan | Satış büyümesi | Faaliyet marjı | Firma değeri/satış | Fiyat/kazanç "
              "| Piyasa/defter | 6 aylık getiri | Zarar eden |",
              "|---|---|---|---|---|---|---|---|---|"]

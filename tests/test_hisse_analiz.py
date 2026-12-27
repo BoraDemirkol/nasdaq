@@ -3,11 +3,11 @@ from datetime import date, timedelta
 
 import pytest
 
-from hisse_analiz import sec
+from hisse_analiz import macro, sec
 from hisse_analiz.config import load_sectors
 from hisse_analiz.metrics import METRICS, compute
 from hisse_analiz.prices import Prices, parse
-from hisse_analiz.report import fmt
+from hisse_analiz.report import fmt, market_section
 from hisse_analiz.scoring import (label, metric_scores, news_adjustment, percentile, score_sector,
                                   score_sectors)
 
@@ -242,3 +242,48 @@ def test_divested_business_does_not_inflate_growth():
 def test_unchanged_prior_year_is_not_restated():
     rows = ytd_set() + [flow(290, date(2025, 1, 1), date(2025, 9, 30), filing_date=date(2025, 11, 5))]
     assert not sec.extract(rows + ytd_set("NetIncomeLoss")).restated
+
+
+# --- Piyasa ortamı ---
+
+def reading(**kw):
+    return macro.Reading(**{**dict(vix=17, oil=70, oil_change=0.0, dollar=100, dollar_change=0.0), **kw})
+
+
+@pytest.mark.parametrize("change, name", [
+    ({}, "Nötr"), ({"vix": 30}, "Elverişli"), ({"vix": 29.9}, "Nötr"),
+    ({"oil_change": 0.3}, "Temkinli"), ({"dollar_change": 0.05}, "Temkinli"),
+    ({"oil_change": 0.3, "dollar_change": -0.06}, "Nötr"),
+    ({"vix": 45, "oil_change": 0.3}, "Elverişli")])
+def test_market_verdict(change, name):
+    assert macro.judge(reading(**change)).name == name
+
+
+def test_missing_indicator_gives_no_verdict():
+    assert macro.judge(reading(oil_change=None)) is None
+
+
+def test_yields_inform_but_do_not_decide():
+    assert macro.judge(reading(y10=9, y10_change=4)) == macro.judge(reading())
+
+
+def test_value_at_skips_negative_oil_and_stale_data():
+    s = Prices([date(2020, 4, 17), date(2020, 4, 20)], [18.0, -37.0])
+    assert macro.value_at(s, date(2020, 4, 20)) == 18.0
+    assert macro.value_at(s, date(2020, 5, 20)) is None
+
+
+def test_backtest_never_uses_future_readings():
+    # Verdikt yalnızca o güne kadarki veriye bakar: sonradan gelen panik geçmişi değiştirmez.
+    days = [date(2024, 1, 1) + timedelta(days=i) for i in range(600)]
+    flat = Prices(days, [100.0] * 600)
+    data = {k: flat for k in macro.SYMBOLS} | {"vix": Prices(days, [15.0] * 500 + [50.0] * 100)}
+    result = macro.backtest(data, days[0])
+    assert set(result) == {"Hepsi", "Nötr"}
+    assert result["Nötr"]["episodes"] == 1 and result["Nötr"]["mean"] == 0
+
+
+def test_market_section_formats_and_survives_outage():
+    text = "\n".join(market_section((reading(y10=5.03, y10_change=0.66, y3m=4.33), macro.judge(reading()))))
+    assert "**Nötr.**" in text and "| 5,03 | +0,66 puan |" in text and "+%0,0" in text and "| 0,70 |" in text
+    assert "alınamadı" in "\n".join(market_section(None))

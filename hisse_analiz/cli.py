@@ -1,14 +1,15 @@
-"""Komutlar: `tara` puanlar ve rapor yazar, `izle` geçmiş önerileri QQQ ile karşılaştırır."""
+"""Komutlar: `tara` rapor yazar, `izle` önerileri QQQ ile karşılaştırır, `piyasa` alım hızını önerir, `sina` göstergeleri dener."""
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
-from . import prices, sec
+from . import macro, prices, sec
 from .config import load_sectors
 from .metrics import compute
-from .report import fmt, render
+from .report import fmt, market_section, render
 from .scoring import score_sector, score_sectors
 
 MAX_STALE_DAYS = 200
@@ -42,6 +43,36 @@ def scan_one(item):
         return ticker, None, f"{type(exc).__name__}: {exc}"
 
 
+def read_market(today: date):
+    """Gösterge kaynağı çalışmazsa hisse raporu yine çıkar, bölüm eksik diye işaretlenir."""
+    try:
+        reading = macro.read(macro.fetch(), today)
+        return reading, macro.judge(reading)
+    except Exception as exc:
+        print(f"Piyasa göstergeleri alınamadı: {type(exc).__name__}: {exc}")
+        return None
+
+
+def market_json(market):
+    if market is None:
+        return None
+    reading, verdict = market
+    return {"degerler": asdict(reading), "ortam": asdict(verdict) if verdict else None}
+
+
+def piyasa(args) -> None:
+    print("\n".join(market_section(read_market(date.today()))))
+
+
+def sina(args) -> None:
+    data = macro.fetch("max")
+    for since in (date(2000, 1, 1), date(2010, 1, 1)):
+        print(f"{since.year} sonrası, QQQ'nun sonraki 6 ayı:")
+        for name, r in macro.backtest(data, since).items():
+            print(f"  {name:10} ortalama {fmt('momentum_6m', r['mean']):>5}, artı biten {fmt('momentum_6m', r['win'])}, "
+                  f"{r['days']} gün, {r['episodes']} ayrı dönem")
+
+
 def tara(args) -> None:
     sectors = [s for s in load_sectors() if not args.sektor or s.key in args.sektor]
     if not sectors:
@@ -55,12 +86,13 @@ def tara(args) -> None:
     today = date.today()
     results = {s.key: score_sector(rows[s.key], s.weights, notes, today, s.events) for s in sectors}
     totals = score_sectors(rows)
+    market = read_market(today)
     out = Path(args.cikti)
     out.mkdir(parents=True, exist_ok=True)
     report = out / f"{today}.md"
-    report.write_text(render(today, sectors, totals, results, errors, notes), encoding="utf-8")
+    report.write_text(render(today, sectors, totals, results, errors, notes, market), encoding="utf-8")
     (out / f"{today}.json").write_text(json.dumps(
-        {"tarih": today.isoformat(), "sektorler": totals, "hisseler": results, "hatalar": errors},
+        {"tarih": today.isoformat(), "piyasa": market_json(market), "sektorler": totals, "hisseler": results, "hatalar": errors},
         ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(items) - len(errors)}/{len(items)} hisse tarandı. Rapor: {report}")
 
@@ -99,6 +131,8 @@ def main(argv=None) -> None:
     t.set_defaults(run=tara)
     i = sub.add_parser("izle", help="geçmiş güçlü adayların getirisini QQQ ile karşılaştır")
     i.set_defaults(run=izle)
+    sub.add_parser("piyasa", help="VIX, petrol, dolar ve faizle alım hızını öner").set_defaults(run=piyasa)
+    sub.add_parser("sina", help="piyasa göstergelerini geçmiş veriyle sına").set_defaults(run=sina)
     for p in (t, i):
         p.add_argument("--cikti", default="raporlar", help="rapor klasörü")
     args = parser.parse_args(argv)
