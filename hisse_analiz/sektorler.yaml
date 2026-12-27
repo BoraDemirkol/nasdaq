@@ -1,0 +1,43 @@
+# Taranan hisseler (sembol: SEC şirket numarası) ve sektöre özel ağırlıklar.
+# Her sektörün ağırlıkları 100'e tamamlanmalıdır; `hisse-analiz` bunu denetler.
+# Ölçüt adlarının açıklaması README.md içindedir.
+sektorler:
+  yari_iletken:
+    ad: Yarı iletken
+    hisseler: {NVDA: 1045810, AVGO: 1730168, AMD: 2488, MU: 723125, QCOM: 804328, TXN: 97476,
+               INTC: 50863, AMAT: 6951, LRCX: 707549, KLAC: 319201, MRVL: 1835632, ADI: 6281}
+    agirliklar: {pe: 15, pb: 5, ev_sales: 10, fcf_yield: 10, rev_growth: 20, op_margin: 15,
+                 roe: 5, net_cash_ratio: 5, momentum_6m: 15}
+  yapay_zeka:
+    ad: Yapay zeka ve yazılım
+    hisseler: {MSFT: 789019, GOOGL: 1652044, META: 1326801, AMZN: 1018724, ORCL: 1341439,
+               PLTR: 1321655, NOW: 1373715, CRM: 1108524, SNOW: 1640147, IBM: 51143,
+               AI: 1577526, PATH: 1734722}
+    agirliklar: {pe: 10, pb: 5, ev_sales: 15, fcf_yield: 10, rev_growth: 25, op_margin: 15,
+                 net_cash_ratio: 5, momentum_6m: 15}
+  uzay:
+    ad: Uzay ve savunma
+    hisseler: {SPCX: 1181412, RKLB: 1819994, ASTS: 1780312, LUNR: 1844452, PL: 1836833,
+               RDW: 1819810, VSAT: 797721, KTOS: 1069258, LMT: 936468,
+               NOC: 1133421, LHX: 202058, RTX: 101829, BA: 12927}
+    # Borsada işlem görmeyen B ve C sınıfı paylar (10-Q kapak sayfası, 5 Kasım 2026).
+    ek_paylar: {ASTS: 89378189, LUNR: 55037064}
+    # Son bilançodan sonra olan ve sayılara henüz yansımayan önemli olaylar.
+    notlar:
+      RKLB: {bitis: 2027-03-15, metin: "Iridium'u Aralık 2026'da yaklaşık 8 milyar dolara aldı, son bilanço bunu yansıtmıyor"}
+    agirliklar: {pb: 10, ev_sales: 20, rev_growth: 25, op_margin: 10, runway: 15, dilution: 10,
+                 momentum_6m: 10}
+  saglik:
+    ad: Sağlık
+    hisseler: {LLY: 59478, JNJ: 200406, UNH: 731766, ABBV: 1551152, MRK: 310158, PFE: 78003,
+               TMO: 97745, ABT: 1800, ISRG: 1035267, AMGN: 318154, VRTX: 875320, REGN: 872589,
+               BSX: 885725}
+    agirliklar: {pe: 20, pb: 5, ev_sales: 5, fcf_yield: 15, rev_growth: 20, op_margin: 15,
+                 net_cash_ratio: 10, momentum_6m: 10}
+  biyoinformatik:
+    ad: Biyoinformatik ve biyoteknoloji
+    hisseler: {TEM: 1717115, RXRX: 1601830, SDGR: 1490978, ABSI: 1672688, CRSP: 1674416,
+               BEAM: 1745999, NTRA: 1604821, GH: 1576280, CERT: 1827090, TWST: 1581280,
+               VEEV: 1393052, TXG: 1770787, ILMN: 1110803}
+    agirliklar: {pb: 10, ev_sales: 15, rev_growth: 25, op_margin: 10, runway: 25, dilution: 10,
+                 momentum_6m: 5}

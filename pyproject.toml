@@ -1,0 +1,22 @@
+[project]
+name = "hisse-analiz"
+version = "0.1.0"
+description = "Sektör ve hisse tarama, puanlama ve araştırma aracı"
+requires-python = ">=3.11"
+dependencies = ["edgartools>=6.8,<7", "pyyaml>=6"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+hisse-analiz = "hisse_analiz.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["hisse_analiz"]
+
+[tool.setuptools.package-data]
+hisse_analiz = ["*.yaml"]

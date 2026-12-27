@@ -1,0 +1,13 @@
+---
+name: hisse-tara
+description: Beş sektördeki hisseleri tarar, güçlü adayları haber ve risk açısından inceler ve Türkçe öneri raporu çıkarır. Kullanıcı hisse taraması, sektör karşılaştırması ya da yatırım önerisi istediğinde kullan.
+---
+1. `hisse-analiz tara` çalıştır. Taranamayan hisse varsa nedenini rapordan oku ve söyle.
+2. "Güçlü aday" çıkan her hisse için haber-analisti, bilanco-analisti ve risk-denetcisi yönergelerini uygula
+   (`.claude/agents/`). Kullanıcı alt ajan istemediyse adımları kendin yap.
+3. Haber notları yazıldıktan sonra `hisse-analiz tara` komutunu yeniden çalıştır; puanlar notlarla güncellenir.
+4. `hisse-analiz izle` ile önceki önerilerin QQQ karşısındaki sonucunu ekle.
+5. Sonucu şöyle ver: önce öne çıkan hisseler ve gerekçesi, sonra her birinin en büyük riski, sonra sektör sırası.
+   Puanın bir sıralama olduğunu ve kazanç garantisi vermediğini bir cümleyle belirt.
+
+Alım satım emri verme, aracı kurum hesabına bağlanma, ücretli abonelik başlatma.
