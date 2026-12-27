@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 import pytest
@@ -22,6 +22,7 @@ class Fact:
     period_end: date
     unit: str = "USD"
     filing_date: date = date(2026, 11, 1)
+    form_type: str = "10-Q"
 
 
 def flow(value, start, end, concept="Revenues", **kw):
@@ -117,7 +118,7 @@ def test_new_listing_is_annualized_and_marked():
 
 def test_growth_never_mixes_two_concepts():
     groups = {"A": ytd_set(), "B": [flow(1, date(2024, 10, 1), date(2025, 9, 30))]}
-    assert sec._growth_pair(groups, END, date(2025, 9, 30)) == (470, None)
+    assert sec._growth_pair(groups, END, date(2025, 9, 30)) == (470, None, False)
 
 
 # --- Ölçütler ---
@@ -209,7 +210,7 @@ def test_sector_scores_rank_better_sector_higher():
 
 def test_config_is_valid():
     sectors = load_sectors()
-    assert len(sectors) == 5
+    assert len(sectors) == 10
     assert all(set(s.weights) <= set(METRICS) for s in sectors)
     assert all(set(s.extra_shares) | set(s.events) <= set(s.stocks) for s in sectors)
 
@@ -287,3 +288,66 @@ def test_market_section_formats_and_survives_outage():
     text = "\n".join(market_section((reading(y10=5.03, y10_change=0.66, y3m=4.33), macro.judge(reading()))))
     assert "**Nötr.**" in text and "| 5,03 | +0,66 puan |" in text and "+%0,0" in text and "| 0,70 |" in text
     assert "alınamadı" in "\n".join(market_section(None))
+
+
+def test_proxy_statement_is_not_a_filing_of_record():
+    # Arista: DEF 14A yıllık kârı 3.511 dolar diye yazar, 10-K 3,5 milyar dolar.
+    facts = [flow(3511, date(2025, 1, 1), date(2025, 12, 31), form_type="DEF 14A")]
+    assert sec._named(facts, ("Revenues",), "USD")["Revenues"] == []
+
+
+def test_annual_report_beats_quarter_mislabelled_as_year():
+    # Comfort Systems: Nisan 2026 10-Q'su, 2025'in ilk çeyreğini bütün yıl diye etiketler.
+    rows = [flow(9101, date(2025, 1, 1), date(2025, 12, 31), form_type="10-K", filing_date=date(2026, 2, 19)),
+            flow(1831, date(2025, 1, 1), date(2025, 12, 31), filing_date=date(2026, 4, 23))]
+    assert sec.ttm_at(rows, date(2025, 12, 31)) == 9101
+
+
+def test_partial_revenue_line_gives_no_growth():
+    # IREN: madencilik geliri 2026'da ayrı kaleme taşındı, kalan kalem toplam satış değildir.
+    year, prior = (date(2025, 10, 1), END), (date(2024, 10, 1), date(2025, 9, 30))
+    groups = {"toplam": [flow(700, *year)], "bolum": [flow(200, *year), flow(7, *prior)]}
+    assert sec._growth_pair(groups, END, date(2025, 9, 30)) == (700, None, False)
+
+
+def test_capex_may_switch_lines_between_reports():
+    facts = [f for c in ("NetIncomeLoss", "Revenues") for f in ytd_set(c)]
+    annual, *interim = ytd_set("PaymentsToAcquirePropertyPlantAndEquipment")
+    facts += interim + [flow(400, annual.period_start, annual.period_end, "PaymentsToAcquireProductiveAssets")]
+    assert sec.extract(facts).capex == 470
+
+
+def test_manual_financials_need_a_source_and_are_flagged():
+    from hisse_analiz.config import _manual
+    entry = {"period_end": END, "revenue": 200, "kaynak": "şirket açıklaması"}
+    m = compute(_manual(entry), prices())
+    assert any("elle girildi" in w for w in score_sector({"A": m}, {"pe": 100}, {}, END)[0]["flags"])
+    with pytest.raises(ValueError):
+        _manual({"period_end": END, "revenue": 200})
+
+
+def test_largest_revenue_line_is_the_total():
+    # NetApp: "Revenues" yalnızca bir bölümdür, müşteri sözleşmesi geliri toplamdır.
+    year, prior = (date(2025, 10, 1), END), (date(2024, 10, 1), date(2025, 9, 30))
+    groups = {"bolum": [flow(70, *year)], "toplam": [flow(80, *year), flow(64, *prior)]}
+    assert sec._growth_pair(groups, END, date(2025, 9, 30)) == (80, 64, False)
+
+
+def test_unreported_debt_with_interest_stays_unknown():
+    # Oracle ve CoreWeave borcu farklı kalemle yazar; sıfır saymak şirketi nakit zengini gösterir.
+    scale = lambda rows: [replace(f, numeric_value=f.numeric_value * 1e6) for f in rows]
+    facts = [f for c in ("NetIncomeLoss", "Revenues") for f in scale(ytd_set(c))]
+    assert sec.extract(facts).debt == 0
+    paying = facts + scale(ytd_set("InterestExpense"))
+    assert sec.extract(paying).debt is None
+    assert compute(sec.extract(paying), prices())["net_cash_ratio"] is None
+    known = sec.extract(paying + [flow(9e9, None, END, "LongTermNotesAndLoans")])
+    assert known.debt == 9e9
+
+
+def test_combined_debt_line_is_not_counted_twice():
+    facts = [f for c in ("NetIncomeLoss", "Revenues") for f in ytd_set(c)]
+    facts.append(flow(100, None, END, "LongTermDebtNoncurrent"))
+    combined = lambda v: flow(v, None, END, "DebtLongtermAndShorttermCombinedAmount")
+    assert sec.extract(facts + [combined(101)]).debt == 100
+    assert sec.extract(facts + [combined(80)]).debt == 180

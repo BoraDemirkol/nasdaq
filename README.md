@@ -1,7 +1,8 @@
 # Hisse analiz
 
-Yapay zeka, yarı iletken, uzay, sağlık ve biyoinformatik sektörlerindeki ABD hisselerini tarar, puanlar ve
-Türkçe rapor yazar. Yatırım danışmanlığı değildir; çıkan puan şirketleri birbirine göre sıralar.
+On sektördeki ABD hisselerini tarar, puanlar ve Türkçe rapor yazar: yapay zeka, yarı iletken, veri depolama
+ve sunucu, ağ ve optik bağlantı, yapay zeka bulutu ve veri merkezi, elektrik ekipmanı ve soğutma, elektrik
+üretimi, uzay, sağlık, biyoinformatik. Yatırım danışmanlığı değildir; çıkan puan şirketleri birbirine göre sıralar.
 
 ## Kurulum ve kullanım
 
@@ -42,7 +43,7 @@ kendi bilgini verebilirsin. Claude Code içinde `/hisse-tara` haber ve risk ince
 | dilution | Hisse sayısının yıllık artışı |
 | momentum_6m | 6 aylık fiyat değişimi |
 
-Uzay ve biyoinformatikte fiyat/kazanç kullanılmaz, çünkü şirketlerin çoğu zarar ediyor.
+Uzay, biyoinformatik ve yapay zeka bulutunda fiyat/kazanç kullanılmaz, çünkü şirketlerin çoğu zarar ediyor.
 
 ## Alım zamanı
 
@@ -73,4 +74,9 @@ küçük olabilir. Temkinli dönemlerde bile getiri ortalamada artıdır; bu yü
 - Puan görelidir: pahalı bir sektörün en iyisi de yüksek puan alır.
 - Kısa vadeli yatırımların bir kısmı farklı adla raporlanırsa nakit eksik görünebilir.
 - Yalnızca ABD'de üç aylık bilanço veren şirketler taranır; TSMC ve ASML gibi yabancı şirketler yoktur.
+- Nebius yabancı şirket olarak dosya verdiği için bilançosu `sektorler.yaml` içindeki `elle_bilanco` bölümüne
+  elle girilir ve her çeyrekten sonra yenilenmelidir. 200 günden eskirse taramadan çıkar.
+- Digital Realty, NextEra, Dominion ve AEP'nin son bilançoları SEC veri tabanında eksik, Cameco Kanada
+  doları ve IFRS kullanıyor; bu yüzden listede yoklar.
+- Ödenen faiz bulunan borca göre çok yüksekse borç eksik okunmuş sayılır ve borca bağlı ölçütler boş kalır.
 - Yeni halka arzlarda 12 aylık veri olmadığından eldeki dönem yıllığa çevrilir ve raporda işaretlenir.

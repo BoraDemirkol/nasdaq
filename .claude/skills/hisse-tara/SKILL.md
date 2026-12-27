@@ -1,6 +1,6 @@
 ---
 name: hisse-tara
-description: Beş sektördeki hisseleri tarar, güçlü adayları haber ve risk açısından inceler ve Türkçe öneri raporu çıkarır. Kullanıcı hisse taraması, sektör karşılaştırması ya da yatırım önerisi istediğinde kullan.
+description: On sektördeki hisseleri tarar, güçlü adayları haber ve risk açısından inceler ve Türkçe öneri raporu çıkarır. Kullanıcı hisse taraması, sektör karşılaştırması ya da yatırım önerisi istediğinde kullan.
 ---
 1. `hisse-analiz tara` çalıştır. Taranamayan hisse varsa nedenini rapordan oku ve söyle.
 2. "Güçlü aday" çıkan her hisse için haber-analisti, bilanco-analisti ve risk-denetcisi yönergelerini uygula
@@ -9,5 +9,7 @@ description: Beş sektördeki hisseleri tarar, güçlü adayları haber ve risk 
 4. `hisse-analiz izle` ile önceki önerilerin QQQ karşısındaki sonucunu ekle.
 5. Sonucu şöyle ver: önce piyasa ortamı ve önerilen parça sayısı, sonra öne çıkan hisseler ve gerekçesi, sonra her birinin en büyük riski, sonra sektör sırası.
    Puanın bir sıralama olduğunu ve kazanç garantisi vermediğini bir cümleyle belirt.
+
+Nebius (NBIS) yeni çeyrek açıkladıysa önce `hisse_analiz/sektorler.yaml` içindeki `elle_bilanco` değerlerini yenile.
 
 Alım satım emri verme, aracı kurum hesabına bağlanma, ücretli abonelik başlatma.

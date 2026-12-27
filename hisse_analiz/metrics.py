@@ -30,7 +30,7 @@ def compute(f: Financials, p: Prices, extra_shares: float = 0) -> dict:
     split = p.split_factor_since(f.period_end) if f.period_end else 1.0
     cap = (f.shares * split + extra_shares) * p.last if f.shares else None
     liquid = f.cash + (f.short_investments or 0) if f.cash is not None else None
-    net_cash = liquid - (f.debt or 0) if liquid is not None else None
+    net_cash = liquid - f.debt if None not in (liquid, f.debt) else None
     ev = cap - net_cash if cap is not None and net_cash is not None else None
     # Yatırım harcaması ayrı raporlanmamışsa sıfır saymak nakit akışını şişirir; boş bırakılır.
     fcf = f.operating_cash - f.capex if None not in (f.operating_cash, f.capex) else None
@@ -48,7 +48,7 @@ def compute(f: Financials, p: Prices, extra_shares: float = 0) -> dict:
         "period_end": f.period_end.isoformat() if f.period_end else None,
         "loss_making": f.net_income is not None and f.net_income <= 0,
         "annualized_from_days": f.annualized_from_days,
-        "restated": f.restated,
+        "restated": f.restated, "manual": f.manual,
         "one_off_profit": (f.net_income or 0) > 0 and f.operating_income is not None
                           and f.net_income > f.operating_income,
         "negative_equity": f.equity is not None and f.equity <= 0,

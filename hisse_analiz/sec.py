@@ -23,9 +23,18 @@ SHORT_INVESTMENTS = ("ShortTermInvestments", "MarketableSecuritiesCurrent",
                      "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent")
 DEBT_LONG = ("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations",
              "ConvertibleLongTermNotesPayable", "ConvertibleDebtNoncurrent",
-             "ConvertibleNotesPayableNoncurrent")
-DEBT_SHORT = ("DebtCurrent", "LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent")
+             "ConvertibleNotesPayableNoncurrent", "LongTermNotesAndLoans", "LongTermNotesPayable")
+DEBT_CURRENT = ("DebtCurrent",)
+DEBT_SHORT = ("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent",
+              "NotesPayableCurrent", "ConvertibleNotesPayableCurrent")
 DEBT_TOTAL = ("LongTermDebt", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities")
+BORROWINGS = ("ShortTermBorrowings", "CommercialPaper", "LinesOfCreditCurrent", "ShortTermBankLoansAndNotesPayable")
+COMBINED = ("DebtLongtermAndShorttermCombinedAmount",)
+DEBT_OTHER = ("DebtInstrumentCarryingAmount", "ConvertibleNotesPayable", "ConvertibleDebt")
+INTEREST = ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt")
+INTEREST_LIMIT = 0.01  # satışa oranla; altı önemsiz sayılır
+INTEREST_FLOOR = 5e6
+MAX_INTEREST_RATE = 0.12
 SHARES = ("WeightedAverageNumberOfDilutedSharesOutstanding",
           "WeightedAverageNumberOfSharesOutstandingBasic",
           "WeightedAverageNumberOfShareOutstandingBasicAndDiluted")
@@ -47,6 +56,7 @@ class Financials:
     shares: float | None = None
     shares_prior: float | None = None
     restated: bool = False  # geçen yılın satışı sonradan düzeltilmiş (iş kolu satışı gibi)
+    manual: bool = False  # SEC'den değil, şirket açıklamasından elle girildi
     annualized_from_days: int | None = None  # yeni halka arzlarda 12 aylık veri yoksa
 
 
@@ -55,7 +65,8 @@ def _named(facts, names, *units):
     out = {n: [] for n in names}
     for f in facts:
         n = wanted.get(f.concept)
-        if n and f.unit in units and f.numeric_value is not None:
+        # Genel kurul belgesi (DEF 14A) kârı bazen milyon birimiyle yazar; bilanço sayılmaz.
+        if n and f.unit in units and f.numeric_value is not None and f.form_type != "DEF 14A":
             out[n].append(f)
     return out
 
@@ -65,11 +76,16 @@ def _days(f):
 
 
 def _latest_filed(rows):
-    """Aynı dönem birkaç kez raporlanır; son raporlanan (düzeltilmiş) değer geçerlidir."""
+    """Aynı dönem birkaç kez raporlanır; son raporlanan (düzeltilmiş) değer geçerlidir.
+    Yıllık değerde yıllık rapor önce gelir: bazı şirketler sonraki 10-Q'da çeyreği yıl diye etiketler."""
+    def rank(f):
+        yearly = 350 <= _days(f) <= 380 and f.form_type.startswith(("10-K", "20-F", "40-F"))
+        return yearly, f.filing_date
+
     best = {}
     for f in rows:
         key = (f.period_start, f.period_end)
-        if key not in best or f.filing_date >= best[key].filing_date:
+        if key not in best or rank(f) >= rank(best[key]):
             best[key] = f
     return best
 
@@ -134,18 +150,25 @@ def _year_ago(groups, end):
     return min(close, key=lambda d: abs((d - target).days)) if close else target
 
 
+SAME_REVENUE = 0.02
+
+
 def _growth_pair(groups, end, year_ago):
-    """Büyüme yalnızca aynı muhasebe kaleminin iki dönemi arasında hesaplanır."""
-    current_only = None
+    """(satış, geçen yılın satışı, düzeltildi mi). Büyüme yalnızca aynı muhasebe kaleminin iki
+    dönemi arasında hesaplanır. En büyük kalem toplam satıştır; ondan küçük olanlar satışın yalnızca
+    bir bölümüdür (örneğin madencilik geliri hariç) ve kullanılmaz."""
+    found = []
     for rows in groups.values():
         current = ttm_at(rows, end)
         if current is None:
             continue
-        prior = ttm_at(rows, year_ago)
-        if prior is not None:
-            return current, prior
-        current_only = current if current_only is None else current_only
-    return current_only, None
+        fixed = _restated_pair(rows, end, year_ago)
+        found.append((*fixed, True) if fixed else (current, ttm_at(rows, year_ago), False))
+    if not found:
+        return None, None, False
+    total = max(current for current, _, _ in found)
+    same = [f for f in found if f[0] >= total - SAME_REVENUE * abs(total)]
+    return next((f for f in same if f[1] is not None), same[0])
 
 
 RESTATEMENT_LIMIT = 0.02
@@ -231,6 +254,24 @@ def _shares_at(groups, end):
     return None
 
 
+def _debt(usd, end, interest, revenue):
+    """Toplam finansal borç. Şirketler farklı kalemler kullandığından en büyük toplam alınır.
+    Ödenen faiz bulunan borca göre çok yüksekse borcun bir bölümü tanınmamıştır: None döner."""
+    at = lambda names: _instant(usd(names), end)
+    short = at(DEBT_CURRENT)
+    if short is None:
+        short = (at(DEBT_SHORT) or 0) + (at(BORROWINGS) or 0)
+    debt = max((at(DEBT_LONG) or 0) + short, at(DEBT_TOTAL) or 0) or at(DEBT_OTHER) or 0
+    # Bu kalem çoğu şirkette toplam borcun tekrarıdır; Super Micro'da ise tahviller dışındaki banka borcudur.
+    combined = at(COMBINED) or 0
+    if abs(combined - debt) > 0.10 * debt:
+        debt += combined
+    interest = interest or 0
+    if interest > max(INTEREST_FLOOR, INTEREST_LIMIT * (revenue or 0)) and interest > MAX_INTEREST_RATE * debt:
+        return None
+    return debt
+
+
 def extract(facts) -> Financials:
     usd = lambda names: _named(facts, names, "USD")
     income = usd(NET_INCOME)
@@ -242,21 +283,12 @@ def extract(facts) -> Financials:
     revenue = _fix_mislabeled_years(usd(REVENUE))
     shares = _named(facts, SHARES, "shares")
 
-    long_debt = _instant(usd(DEBT_LONG), end)
-    short_debt = _instant(usd(DEBT_SHORT), end)
-    total_debt = _instant(usd(DEBT_TOTAL), end)
-    if long_debt is not None:
-        debt = long_debt + (short_debt or 0)
-    else:
-        # Borç kalemi hiç yoksa şirket borç raporlamamıştır.
-        debt = total_debt if total_debt is not None else (short_debt or 0)
-
-    current, prior = _growth_pair(revenue, end, year_ago)
-    fixed = next((p for rows in revenue.values() if ttm_at(rows, end) is not None
-                  and (p := _restated_pair(rows, end, year_ago))), None)
-    if fixed:
-        current, prior = fixed
+    current, prior, restated = _growth_pair(revenue, end, year_ago)
     flow, annualized_from = _first_ttm, None
+    debt = _debt(usd, end, flow(usd(INTEREST), end), current)
+    capex = usd(CAPEX)
+    # Kimi şirket yatırım harcamasını yıllık ve çeyreklik raporda farklı kalemle yazar.
+    capex["hepsi"] = [f for rows in capex.values() for f in rows]
     if current is None and _ytd(revenue, end):
         flow, annualized_from = _annualized, _ytd(revenue, end)[1]
         current, prior = _annualized(revenue, end), _annualized(revenue, year_ago)
@@ -266,14 +298,14 @@ def extract(facts) -> Financials:
         net_income=flow(income, end),
         operating_income=flow(usd(OPERATING_INCOME), end),
         operating_cash=flow(usd(OPERATING_CASH), end),
-        capex=flow(usd(CAPEX), end),
+        capex=flow(capex, end),
         equity=_instant(usd(EQUITY), end), cash=_instant(usd(CASH), end),
         short_investments=_instant(usd(SHORT_INVESTMENTS), end), debt=debt,
         shares=_fix_share_units(_shares_at(shares, end), facts, end),
         # Halka arzda imtiyazlı paylar dönüşür; hisse artışı seyrelme sayılmaz.
         shares_prior=None if annualized_from else
         _fix_share_units(_shares_at(shares, year_ago), facts, year_ago),
-        restated=fixed is not None, annualized_from_days=annualized_from,
+        restated=restated, annualized_from_days=annualized_from,
     )
 
 

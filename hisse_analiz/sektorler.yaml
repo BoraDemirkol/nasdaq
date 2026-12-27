@@ -6,6 +6,8 @@ sektorler:
     ad: Yarı iletken
     hisseler: {NVDA: 1045810, AVGO: 1730168, AMD: 2488, MU: 723125, QCOM: 804328, TXN: 97476,
                INTC: 50863, AMAT: 6951, LRCX: 707549, KLAC: 319201, MRVL: 1835632, ADI: 6281}
+    notlar:
+      MU: {bitis: 2027-06-30, metin: "bellek fiyatları döngünün zirvesine yakın olabilir, düşük fiyat/kazanç yanıltabilir"}
     agirliklar: {pe: 15, pb: 5, ev_sales: 10, fcf_yield: 10, rev_growth: 20, op_margin: 15,
                  roe: 5, net_cash_ratio: 5, momentum_6m: 15}
   yapay_zeka:
@@ -15,6 +17,47 @@ sektorler:
                AI: 1577526, PATH: 1734722}
     agirliklar: {pe: 10, pb: 5, ev_sales: 15, fcf_yield: 10, rev_growth: 25, op_margin: 15,
                  net_cash_ratio: 5, momentum_6m: 15}
+  depolama_sunucu:
+    ad: Veri depolama ve sunucu
+    hisseler: {SNDK: 2023554, WDC: 106040, STX: 1137789, NTAP: 1002047, P: 1474432,
+               DELL: 1571996, HPE: 1645590, SMCI: 1375365, CLS: 1030894}
+    notlar:
+      SNDK: {bitis: 2027-06-30, metin: "bellek fiyatları döngünün zirvesine yakın olabilir, düşük fiyat/kazanç yanıltabilir"}
+    agirliklar: {pe: 20, pb: 5, ev_sales: 10, fcf_yield: 15, rev_growth: 20, op_margin: 10,
+                 net_cash_ratio: 10, momentum_6m: 10}
+  ag_optik:
+    ad: Ağ ve optik bağlantı
+    hisseler: {ANET: 1596532, CSCO: 858877, CIEN: 936395, LITE: 1633978, COHR: 820318, APH: 820313,
+               GLW: 24741, CRDO: 1807794, ALAB: 1736297, FN: 1408710}
+    agirliklar: {pe: 15, pb: 5, ev_sales: 15, fcf_yield: 10, rev_growth: 20, op_margin: 15,
+                 net_cash_ratio: 5, momentum_6m: 15}
+  bulut_veri_merkezi:
+    ad: Yapay zeka bulutu ve veri merkezi
+    hisseler: {NBIS: 1513845, CRWV: 1769628, IREN: 1878848, APLD: 1144879, CORZ: 1839341,
+               WULF: 1083301, CIFR: 1819989, EQIX: 1101239, IRM: 1020569}
+    # Nebius yabancı şirket olarak dosya verir; üç aylık bilançosu SEC veri tabanına girmez.
+    # Her çeyrekten sonra son 12 ay (dört çeyreğin toplamı) ve dönem sonu değerleri yenilenmeli.
+    elle_bilanco:
+      NBIS: {kaynak: "Bigdata.com, 3. çeyrek 2026 sonuçları (12 Kasım 2026)", period_end: 2026-09-30,
+             revenue: 2189800000, revenue_prior: 344400000, net_income: 124500000,
+             operating_income: -503500000, operating_cash: 5065400000, capex: 17486700000,
+             equity: 12298200000, cash: 7425600000, debt: 14190800000,
+             shares: 298010566, shares_prior: 251807222}
+    notlar:
+      NBIS: {bitis: 2027-02-28, metin: "3. çeyrek satışının yaklaşık 325 milyon doları tek seferlik"}
+    agirliklar: {pb: 5, ev_sales: 20, rev_growth: 20, op_margin: 15, net_cash_ratio: 15, runway: 15,
+                 momentum_6m: 10}
+  elektrik_ekipman:
+    ad: Elektrik ekipmanı ve soğutma
+    hisseler: {VRT: 1674101, ETN: 1551182, GEV: 1996810, PWR: 1050915, HUBB: 48898, NVT: 1720635,
+               MOD: 67347, EME: 105634, FIX: 1035983, BE: 1664703}
+    agirliklar: {pe: 20, pb: 5, ev_sales: 5, fcf_yield: 15, rev_growth: 20, op_margin: 15,
+                 net_cash_ratio: 5, momentum_6m: 15}
+  elektrik_uretim:
+    ad: Elektrik üretimi
+    hisseler: {VST: 1692819, CEG: 1868275, TLN: 1622536, NRG: 1013871}
+    agirliklar: {pe: 25, pb: 10, ev_sales: 10, rev_growth: 15, op_margin: 15, net_cash_ratio: 15,
+                 momentum_6m: 10}
   uzay:
     ad: Uzay ve savunma
     hisseler: {SPCX: 1181412, RKLB: 1819994, ASTS: 1780312, LUNR: 1844452, PL: 1836833,

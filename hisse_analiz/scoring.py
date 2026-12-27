@@ -54,6 +54,8 @@ def flags(m: dict) -> list[str]:
         out.append("kârın bir kısmı faaliyet dışı, fiyat/kazanç yanıltabilir")
     if m.get("restated"):
         out.append("geçen yılın satışı yeniden düzenlendi, büyüme buna göre hesaplandı")
+    if m.get("manual"):
+        out.append(f"bilanço şirket açıklamasından elle girildi ({m['period_end']})")
     if m.get("annualized_from_days"):
         out.append(f"12 aylık veri yok, {m['annualized_from_days'] // 30} aydan yıllığa çevrildi")
     if m.get("loss_making") and m.get("runway") is not None and m["runway"] < 1.5:

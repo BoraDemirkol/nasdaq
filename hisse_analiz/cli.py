@@ -28,9 +28,9 @@ def load_notes(folder: Path) -> dict[str, dict]:
 
 
 def scan_one(item):
-    ticker, cik, extra_shares = item
+    ticker, cik, extra_shares, manual = item
     try:
-        financials = sec.fetch(cik)
+        financials = manual or sec.fetch(cik)
         if financials.period_end is None:
             return ticker, None, "SEC'de kullanılabilir bilanço yok"
         if (date.today() - financials.period_end).days > MAX_STALE_DAYS:
@@ -78,7 +78,7 @@ def tara(args) -> None:
     if not sectors:
         raise SystemExit("Böyle bir sektör yok. Seçenekler: " + ", ".join(s.key for s in load_sectors()))
     notes = load_notes(Path(args.haberler))
-    items = [(t, cik, s.extra_shares.get(t, 0)) for s in sectors for t, cik in s.stocks.items()]
+    items = [(t, cik, s.extra_shares.get(t, 0), s.manual.get(t)) for s in sectors for t, cik in s.stocks.items()]
     with ThreadPoolExecutor(4) as pool:   # SEC sınırı saniyede 10 istek
         scanned = {t: (m, e) for t, m, e in pool.map(scan_one, items)}
     errors = {t: e for t, (m, e) in scanned.items() if e}
