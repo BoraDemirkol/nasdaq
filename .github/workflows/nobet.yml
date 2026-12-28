@@ -1,4 +1,6 @@
 name: Nöbetçi
+# GitHub'ın takvimi saatlerce gecikebildiği için her çalışma bir sonrakini kendisi başlatır. Sonraki çalışma
+# "nobet-bekleme" ortamının 15 dakikalık bekleme süresinde makine kullanmadan durur. Takvim, zincir koparsa yeniden başlatır.
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
@@ -8,15 +10,22 @@ on:
         description: Bağlantıyı denemek için örnek alarm gönder
         type: boolean
         default: false
+      zincir:
+        description: Önceki çalışmanın yazdığı saat (elle başlatırken boş bırak)
+        type: string
+        default: ""
 permissions:
   contents: read
-  pull-requests: write
-concurrency:
-  group: nobet
 jobs:
   bak:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    environment: ${{ inputs.zincir && 'nobet-bekleme' || '' }}
+    concurrency:
+      group: nobet
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -28,3 +37,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DENEME: ${{ inputs.deneme }}
+  sonraki:
+    needs: bak
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ZINCIR: ${{ inputs.zincir }}
+        run: |
+          now=$(date +%s)
+          # Bekleme süresi tanımlı değilse zincir durmadan kendini başlatır; bunu burada kes.
+          if [ -n "$ZINCIR" ] && [ $((now - ZINCIR)) -lt 600 ]; then
+            echo "::error::nobet-bekleme ortamında 15 dakikalık bekleme süresi yok, zincir durduruldu"
+            exit 1
+          fi
+          waiting=$(gh api "repos/$GH_REPO/actions/workflows/nobet.yml/runs?status=waiting" --jq .total_count)
+          if [ "$waiting" -gt 0 ]; then
+            echo "Bekleyen bir çalışma zaten var"
+            exit 0
+          fi
+          gh workflow run nobet.yml --ref main -f zincir="$now"
+          echo "Sonraki çalışma sıraya alındı"
