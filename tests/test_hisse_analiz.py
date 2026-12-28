@@ -287,7 +287,7 @@ def test_backtest_never_uses_future_readings():
 
 def test_market_section_formats_and_survives_outage():
     text = "\n".join(market_section((reading(y10=5.03, y10_change=0.66, y3m=4.33), macro.judge(reading()))))
-    assert "**Nötr.**" in text and "| 5,03 | +0,66 puan |" in text and "+%0,0" in text and "| 0,70 |" in text
+    assert "**Nötr.**" in text and "| 5,03 | +0,66 puan |" in text and "| %0,0 |" in text and "| 0,70 |" in text
     assert "alınamadı" in "\n".join(market_section(None))
 
 
