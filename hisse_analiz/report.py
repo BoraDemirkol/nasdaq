@@ -1,4 +1,5 @@
 """Türkçe Markdown raporu."""
+from . import dunya, seans
 from .metrics import METRICS
 from .scoring import news_is_valid
 
@@ -35,7 +36,7 @@ def _change(value, unit="%") -> str:
         return "yok"
     number = 100 * value if unit == "%" else value
     text = tr(f"{abs(number):.1f}" if unit == "%" else f"{abs(number):.2f}")
-    sign = "-" if number < 0 else "+"
+    sign = "" if not text.strip("0,") else "-" if number < 0 else "+"
     return f"{sign}%{text}" if unit == "%" else f"{sign}{text} puan"
 
 
@@ -61,9 +62,10 @@ def market_section(market) -> list[str]:
     return lines
 
 
-def render(day, sectors, sector_scores, results, errors, notes, market=None) -> str:
+def render(day, sectors, sector_scores, results, errors, notes, market=None, world=None) -> str:
     lines = [f"# Hisse taraması, {day.isoformat()}", "", DISCLAIMER, "",
-             *market_section(market), "## Sektör sıralaması", "",
+             *market_section(market), *dunya.section(world, {s.key: s.name for s in sectors}),
+             "## Sektör sıralaması", "",
              "| Sektör | Puan | Satış büyümesi | Faaliyet marjı | Firma değeri/satış | Fiyat/kazanç "
              "| Piyasa/defter | 6 aylık getiri | Zarar eden |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -99,4 +101,32 @@ def render(day, sectors, sector_scores, results, errors, notes, market=None) -> 
         lines.append("")
     if errors:
         lines += ["## Taranamayan hisseler", ""] + [f"- {t}: {e}" for t, e in errors.items()] + [""]
+    return "\n".join(lines)
+
+
+def session_report(now, sectors, markets, quotes, failed, strong, world) -> str:
+    """Gece ve açılış öncesi fiyatların özeti. `now` rapor saatidir (Türkiye)."""
+    traded = {t: q for t, q in quotes.items() if q}
+    move = lambda q: _change(q.change)
+    lines = [f"# Açılış öncesi tarama, {now:%Y-%m-%d %H.%M} (Türkiye)", "",
+             "Normal seans dışı fiyatların son kapanışa göre değişimi. Hacim düşüktür, açılışta yön dönebilir. "
+             "Hisse puanlarını değiştirmez.", "", "| Piyasa | Şimdi | Değişim |", "|---|---|---|"]
+    for t, name in seans.MARKETS.items():
+        q = markets.get(t)
+        lines.append(f"| {name} | " + (f"{tr(f'{q.last:,.1f}')} | {move(q)} |" if q else "yok | yok |"))
+    lines += ["", "## Sektörler", "", "| Sektör | Ortanca değişim | İşlem gören |", "|---|---|---|"]
+    lines += [f"| {name} | {_change(m)} | {n}/{total} |" for name, m, n, total in seans.sector_medians(sectors, quotes)]
+    lines += ["", "## Güçlü adaylar", "", "| Hisse | Son kapanış ($) | Şimdi ($) | Değişim |", "|---|---|---|---|"]
+    for t in strong:
+        q = quotes.get(t)
+        lines.append(f"| {t} | " + (f"{tr(f'{q.base:,.2f}')} | {tr(f'{q.last:,.2f}')} | {move(q)} |" if q
+                                    else "| işlem yok | yok |"))
+    ranked = sorted(traded, key=lambda t: traded[t].change)
+    pick = lambda ts: ", ".join(f"{t} {move(traded[t])}" for t in ts) or "yok"
+    lines += ["", "## En çok oynayanlar", "",
+              f"- Düşenler: {pick([t for t in ranked[:8] if traded[t].change < 0])}",
+              f"- Yükselenler: {pick([t for t in ranked[::-1][:8] if traded[t].change > 0])}", ""]
+    lines += dunya.section(world, {s.key: s.name for s in sectors})
+    if failed:
+        lines += ["## Fiyatı alınamayanlar", ""] + [f"- {t}: {e}" for t, e in failed.items()] + [""]
     return "\n".join(lines)

@@ -1,15 +1,17 @@
-"""Komutlar: `tara` rapor yazar, `izle` önerileri QQQ ile karşılaştırır, `piyasa` alım hızını önerir, `sina` göstergeleri dener."""
+"""Komutlar: `tara` rapor yazar, `izle` önerileri QQQ ile karşılaştırır, `piyasa` alım hızını önerir, `sina` göstergeleri dener,
+`gece` normal seans dışı fiyatlara bakar."""
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from . import macro, prices, sec
+from . import dunya, macro, prices, seans, sec
 from .config import load_sectors
 from .metrics import compute
-from .report import fmt, market_section, render
+from .report import fmt, market_section, render, session_report
 from .scoring import score_sector, score_sectors
 
 MAX_STALE_DAYS = 200
@@ -87,14 +89,35 @@ def tara(args) -> None:
     results = {s.key: score_sector(rows[s.key], s.weights, notes, today, s.events) for s in sectors}
     totals = score_sectors(rows)
     market = read_market(today)
+    world = dunya.load(Path(args.dunya), today, {s.key for s in load_sectors()})
     out = Path(args.cikti)
     out.mkdir(parents=True, exist_ok=True)
     report = out / f"{today}.md"
-    report.write_text(render(today, sectors, totals, results, errors, notes, market), encoding="utf-8")
+    report.write_text(render(today, sectors, totals, results, errors, notes, market, world), encoding="utf-8")
     (out / f"{today}.json").write_text(json.dumps(
         {"tarih": today.isoformat(), "piyasa": market_json(market), "sektorler": totals, "hisseler": results, "hatalar": errors},
         ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(items) - len(errors)}/{len(items)} hisse tarandı. Rapor: {report}")
+
+
+def gece(args) -> None:
+    sectors = load_sectors()
+    now = datetime.now(ZoneInfo("Europe/Istanbul"))
+    files = sorted(Path(args.cikti).glob("*.json"))
+    strong = []
+    if files:
+        rows = [r for v in json.loads(files[-1].read_text(encoding="utf-8"))["hisseler"].values() for r in v]
+        strong = [r["ticker"] for r in sorted(rows, key=lambda r: -(r["score"] or 0))
+                  if r["label"].startswith("Güçlü aday")]
+    markets, failed = seans.fetch_all(list(seans.MARKETS))
+    quotes, failed_stocks = seans.fetch_all([t for s in sectors for t in s.stocks])
+    world = dunya.load(Path(args.dunya), now.date(), {s.key for s in sectors})
+    out = Path(args.cikti) / "gece"
+    out.mkdir(parents=True, exist_ok=True)
+    report = out / f"{now:%Y-%m-%d}.md"
+    report.write_text(session_report(now, sectors, markets, quotes, failed | failed_stocks, strong, world),
+                      encoding="utf-8")
+    print(f"{sum(q is not None for q in quotes.values())}/{len(quotes)} hissede seans dışı işlem var. Rapor: {report}")
 
 
 def izle(args) -> None:
@@ -133,7 +156,11 @@ def main(argv=None) -> None:
     i.set_defaults(run=izle)
     sub.add_parser("piyasa", help="VIX, petrol, dolar ve faizle alım hızını öner").set_defaults(run=piyasa)
     sub.add_parser("sina", help="piyasa göstergelerini geçmiş veriyle sına").set_defaults(run=sina)
-    for p in (t, i):
+    g = sub.add_parser("gece", help="gece ve açılış öncesi fiyatların özetini yaz")
+    g.set_defaults(run=gece)
+    for p in (t, g):
+        p.add_argument("--dunya", default="dunya", help="dünya haberi notlarının klasörü")
+    for p in (t, i, g):
         p.add_argument("--cikti", default="raporlar", help="rapor klasörü")
     args = parser.parse_args(argv)
     args.run(args)

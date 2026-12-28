@@ -11,6 +11,7 @@ pip install -e ".[test]"
 hisse-analiz tara                      # bütün sektörler, rapor raporlar/ klasörüne yazılır
 hisse-analiz tara --sektor uzay saglik # yalnızca seçilen sektörler
 hisse-analiz izle                      # geçmiş güçlü adayları QQQ ile karşılaştırır
+hisse-analiz gece                      # gece ve açılış öncesi fiyatlar, raporlar/gece/ klasörüne
 hisse-analiz piyasa                    # VIX, petrol, dolar ve faizle alım hızını önerir
 hisse-analiz sina                      # piyasa göstergelerini geçmiş veriyle yeniden sınar
 pytest
@@ -67,6 +68,12 @@ Toplam artıysa "Elverişli" (2 parça), sıfırsa "Nötr" (3 parça), eksiyse "
 
 Eşikler aynı geçmişe bakılarak seçildi ve ayrı dönem sayısı az (ortam başına 8-22). Gelecekte fark daha
 küçük olabilir. Temkinli dönemlerde bile getiri ortalamada artıdır; bu yüzden araç "alma" demez.
+
+## Dünya haberleri
+
+`dunya/<TARİH>.json` notu merkez bankası kararlarını, ticaret kısıtlamalarını, savaşları ve petrol arzını kaynaklarıyla
+tutar. Her raporda hangi sektörü hangi yönde etkileyebileceği ve izlenecek tarih görünür. Puana katılmaz, çünkü
+bu haberlerin etkisi geçmiş veriyle sınanamıyor. Not 7 gün sonra rapordan düşer.
 
 ## Bilinen sınırlar
 

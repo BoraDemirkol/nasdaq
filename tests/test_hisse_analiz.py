@@ -1,9 +1,10 @@
+import json
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 import pytest
 
-from hisse_analiz import macro, sec
+from hisse_analiz import dunya, macro, seans, sec
 from hisse_analiz.config import load_sectors
 from hisse_analiz.metrics import METRICS, compute
 from hisse_analiz.prices import Prices, parse
@@ -351,3 +352,45 @@ def test_combined_debt_line_is_not_counted_twice():
     combined = lambda v: flow(v, None, END, "DebtLongtermAndShorttermCombinedAmount")
     assert sec.extract(facts + [combined(101)]).debt == 100
     assert sec.extract(facts + [combined(80)]).debt == 180
+
+
+# --- Seans dışı fiyatlar ve dünya haberleri ---
+
+def chart(times, closes, **meta):
+    meta = {"regularMarketPrice": 100.0, "regularMarketTime": 1000, **meta}
+    return {"chart": {"result": [{"meta": meta, "timestamp": times,
+                                  "indicators": {"quote": [{"close": closes}]}}]}}
+
+
+def test_session_quote_uses_last_trade_after_close():
+    q = seans.parse(chart([900, 1100, 1200, 1300], [98.0, 97.0, 95.0, None]), True)
+    assert (q.last, q.base) == (95.0, 100.0) and q.change == pytest.approx(-0.05)
+
+
+def test_stock_without_session_trade_has_no_quote():
+    assert seans.parse(chart([900, 1000], [98.0, 100.0]), True) is None
+
+
+def test_index_compares_with_previous_close():
+    q = seans.parse(chart([], [], previousClose=80.0), False)
+    assert q.change == pytest.approx(0.25)
+
+
+def world_file(folder, day, **kw):
+    event = {"baslik": "olay", "ozet": "özet", "onem": 2, "sektorler": {"uzay": -1}, "kaynaklar": ["https://x"], **kw}
+    (folder / f"{day}.json").write_text(json.dumps([event, {**event, "baslik": "büyük", "onem": 3}]))
+
+
+def test_world_news_expires_and_sorts_by_importance(tmp_path):
+    world_file(tmp_path, "2026-12-28")
+    day, events = dunya.load(tmp_path, date(2027, 1, 4), {"uzay"})
+    assert [e["baslik"] for e in events] == ["büyük", "olay"]
+    assert any("Uzay olumsuz" in line for line in dunya.section((day, events), {"uzay": "Uzay"}))
+    assert dunya.load(tmp_path, date(2027, 1, 5), {"uzay"}) is None
+
+
+@pytest.mark.parametrize("bad", [{"kaynaklar": []}, {"sektorler": {"yok": 1}}, {"sektorler": {"uzay": 5}}, {"onem": 9}])
+def test_world_news_rejects_bad_entries(tmp_path, bad):
+    world_file(tmp_path, "2026-12-28", **bad)
+    with pytest.raises(ValueError):
+        dunya.load(tmp_path, date(2026, 12, 28), {"uzay"})
