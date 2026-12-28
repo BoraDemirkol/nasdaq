@@ -104,7 +104,7 @@ def render(day, sectors, sector_scores, results, errors, notes, market=None, wor
     return "\n".join(lines)
 
 
-def session_report(now, sectors, markets, quotes, failed, strong, world) -> str:
+def session_report(now, sectors, markets, quotes, failed, strong, world, jump=None) -> str:
     """Gece ve açılış öncesi fiyatların özeti. `now` rapor saatidir (Türkiye)."""
     traded = {t: q for t, q in quotes.items() if q}
     move = lambda q: _change(q.change)
@@ -114,6 +114,10 @@ def session_report(now, sectors, markets, quotes, failed, strong, world) -> str:
     for t, name in seans.MARKETS.items():
         q = markets.get(t)
         lines.append(f"| {name} | " + (f"{tr(f'{q.last:,.1f}')} | {move(q)} |" if q else "yok | yok |"))
+    if jump:
+        start, end, change = jump
+        lines += ["", f"Nasdaq 100 vadelisinin bugünkü en sert yarım saati: {start.astimezone(now.tzinfo):%H.%M}-"
+                      f"{end.astimezone(now.tzinfo):%H.%M}, {_change(change)}."]
     lines += ["", "## Sektörler", "", "| Sektör | Ortanca değişim | İşlem gören |", "|---|---|---|"]
     lines += [f"| {name} | {_change(m)} | {n}/{total} |" for name, m, n, total in seans.sector_medians(sectors, quotes)]
     lines += ["", "## Güçlü adaylar", "", "| Hisse | Son kapanış ($) | Şimdi ($) | Değişim |", "|---|---|---|---|"]
@@ -126,7 +130,7 @@ def session_report(now, sectors, markets, quotes, failed, strong, world) -> str:
     lines += ["", "## En çok oynayanlar", "",
               f"- Düşenler: {pick([t for t in ranked[:8] if traded[t].change < 0])}",
               f"- Yükselenler: {pick([t for t in ranked[::-1][:8] if traded[t].change > 0])}", ""]
-    lines += dunya.section(world, {s.key: s.name for s in sectors})
+    lines += dunya.section(world, {s.key: s.name for s in sectors}, now)
     if failed:
         lines += ["## Fiyatı alınamayanlar", ""] + [f"- {t}: {e}" for t, e in failed.items()] + [""]
     return "\n".join(lines)

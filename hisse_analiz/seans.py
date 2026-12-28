@@ -7,10 +7,11 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from statistics import median
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1d&interval=5m&includePrePost=true"
+JUMP_WINDOW = timedelta(minutes=30)
 MARKETS = {"ES=F": "S&P 500 vadeli", "NQ=F": "Nasdaq 100 vadeli", "^VIX": "VIX", "BZ=F": "Petrol, Brent",
            "DX-Y.NYB": "Dolar endeksi", "GC=F": "Altın", "^N225": "Japonya, Nikkei", "^KS11": "Güney Kore, KOSPI",
            "^HSI": "Hong Kong, Hang Seng", "^STOXX50E": "Avrupa, Euro Stoxx 50"}
@@ -46,10 +47,28 @@ def parse(payload: dict, is_stock: bool) -> Quote | None:
     return Quote(price, meta["regularMarketPrice"], datetime.fromtimestamp(t, timezone.utc))
 
 
-def fetch(ticker: str) -> Quote | None:
+def _download(ticker: str) -> dict:
     req = urllib.request.Request(URL.format(urllib.parse.quote(ticker)), headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return parse(json.load(resp), ticker not in MARKETS)
+        return json.load(resp)
+
+
+def fetch(ticker: str) -> Quote | None:
+    return parse(_download(ticker), ticker not in MARKETS)
+
+
+def sharpest_move(payload: dict) -> tuple[datetime, datetime, float] | None:
+    """Günün en sert yarım saatlik hareketi: (başlangıç, bitiş, değişim). O saatte çıkan haberi aramak içindir."""
+    r = payload["chart"]["result"][0]
+    closes = r["indicators"]["quote"][0].get("close") or []
+    points = [(datetime.fromtimestamp(t, timezone.utc), c) for t, c in zip(r.get("timestamp") or [], closes) if c]
+    moves = [(t0, t1, c1 / c0 - 1) for i, (t0, c0) in enumerate(points)
+             for t1, c1 in points[i + 1:] if t1 - t0 <= JUMP_WINDOW]
+    return max(moves, key=lambda m: abs(m[2]), default=None)
+
+
+def fetch_sharpest_move() -> tuple[datetime, datetime, float] | None:
+    return sharpest_move(_download("NQ=F"))
 
 
 def fetch_all(tickers: list[str]) -> tuple[dict[str, Quote | None], dict[str, str]]:

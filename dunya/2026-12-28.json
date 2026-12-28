@@ -1,22 +1,76 @@
-[
- {"baslik": "ABD'nin Çin'e çip kısıtlaması 1 Ocak'ta yasalaşıyor", "onem": 3,
-  "ozet": "Kongre'nin oy birliğiyle geçirdiği yasa Nvidia'nın Blackwell çiplerinin Çin'e satışını yasaklıyor ve çip üretim makinelerinin ihracatını sıkılaştırıyor. Trump 27 Aralık'ta imzalamayacağını ama yasalaşmasına izin vereceğini söyledi. Çin karşılık vereceğini açıkladı; nadir toprak elementlerini kısıtlaması en çok konuşulan ihtimal.",
-  "izle": "1 Ocak'ta yürürlüğe girmesi ve Çin'in yanıtı",
-  "sektorler": {"yari_iletken": -1, "depolama_sunucu": -1, "ag_optik": -1, "bulut_veri_merkezi": -1},
-  "kaynaklar": ["https://www.clickondetroit.com/news/politics/2026/12/27/trump-says-he-wont-sign-chips-export-control-bill-but-it-can-become-law-without-him/", "https://us.plus500.com/en/newsandmarketinsights/28-december-week-ahead-us-chip-export-law-china-fed-minutes"]},
- {"baslik": "ABD Merkez Bankası faiz artırıyor", "onem": 3,
-  "ozet": "Fed 9 Aralık'ta faizi %4-4,25'e çıkardı ve 2027 için iki artış daha öngördü. 10 yıllık tahvil faizi %5 civarında. Yüksek faiz en çok borçla büyüyen ve kârı ileride beklenen şirketleri zorlar.",
-  "izle": "30 Aralık 22.00'de (Türkiye) toplantı tutanakları",
-  "sektorler": {"bulut_veri_merkezi": -1, "biyoinformatik": -1, "uzay": -1, "yapay_zeka": -1},
-  "kaynaklar": ["https://www.fxempire.com/forecasts/article/the-week-ahead-fed-minutes-test-stock-market-recovery-in-holiday-shortened-week-1655502", "https://finance.biggo.com/news/9e2d17b0-020f-439c-9306-cdc9541befce"]},
- {"baslik": "Hürmüz Boğazı'nda tanker saldırıları sürüyor", "onem": 2,
-  "ozet": "Umman açıklarında pazar günü bir tanker vuruldu. İran, ABD'nin doğrudan görüşme önerisine yanıt vermedi ve boğazdan petrol akışı çatışma öncesinin yaklaşık %30 altında. Brent 88-91 dolar arasında. İran'ın mayına çarpan tankerlerle ilgili açıklamaları doğrulanmadı.",
-  "izle": "İran'ın görüşme önerisine yanıtı ve petrol fiyatı",
-  "sektorler": {"uzay": 0, "elektrik_uretim": 0},
-  "kaynaklar": ["https://easternherald.com/market/oil-prices-today-brent-90-us-iran-talks-hormuz-attacks/", "https://www.riotimesonline.com/brent-crude-near-us90-iran-talks-hormuz-tankers"]},
- {"baslik": "Yılın son haftasında işlem hacmi düşük", "onem": 1,
-  "ozet": "Az işlem yapıldığı için fiyatlar habere normalden sert tepki verebilir. ABD borsaları 1 Ocak'ta kapalı.",
-  "izle": "31 Aralık'ta Çin sanayi verisi (Kasım'da 49,4 ile daralma bölgesindeydi)",
-  "sektorler": {},
-  "kaynaklar": ["https://us.plus500.com/en/newsandmarketinsights/28-december-week-ahead-us-chip-export-law-china-fed-minutes"]}
-]
+{
+ "kontrol": "2026-12-28T12:54+03:00",
+ "olaylar": [
+  {
+   "baslik": "ABD Küba'yı vurdu",
+   "onem": 3,
+   "ozet": "ABD 28 Aralık 10.00'da (Türkiye) Havana limanında, saldırı dronu üretildiğini söylediği askeri tesisi vurdu. CBS'ye konuşan yetkililere göre harekât sınırlı ve yeni saldırı planlanmıyor; Trump ise Küba karşılık verirse çok daha ağır bir saldırı olacağını söyledi. Küba egemenliğine saygı istedi, misilleme yapıp yapmayacağını belirtmedi. Nasdaq 100 vadelisi saldırıdan önce zaten yaklaşık %0,8 düşüktü, saldırıdan sonra kayıp bir ara yaklaşık %1,5'e çıktı.",
+   "izle": "Küba'nın karşılık verip vermeyeceği ve ABD'nin yeni açıklamaları",
+   "sektorler": {
+    "uzay": 1
+   },
+   "kaynaklar": [
+    "https://www.cbsnews.com/news/cuba-us-military-strikes/",
+    "https://www.jpost.com/international/article-919554",
+    "https://www.democrata.es/en/international/cuba-responds-to-trump-s-attack-and-demands-that-the-us-respect-cuban-sovereignty/",
+    "https://marketspeaker.com/us-stock-futures-trump-cuba-havana-strike/"
+   ]
+  },
+  {
+   "baslik": "ABD'nin Çin'e çip kısıtlaması 1 Ocak'ta yasalaşıyor",
+   "onem": 3,
+   "ozet": "Kongre'nin oy birliğiyle geçirdiği yasa Nvidia'nın Blackwell çiplerinin Çin'e satışını yasaklıyor ve çip üretim makinelerinin ihracatını sıkılaştırıyor. Trump 27 Aralık'ta imzalamayacağını ama yasalaşmasına izin vereceğini söyledi. Çin karşılık vereceğini açıkladı; nadir toprak elementlerini kısıtlaması en çok konuşulan ihtimal.",
+   "izle": "1 Ocak'ta yürürlüğe girmesi ve Çin'in yanıtı",
+   "sektorler": {
+    "yari_iletken": -1,
+    "depolama_sunucu": -1,
+    "ag_optik": -1,
+    "bulut_veri_merkezi": -1
+   },
+   "kaynaklar": [
+    "https://www.clickondetroit.com/news/politics/2026/12/27/trump-says-he-wont-sign-chips-export-control-bill-but-it-can-become-law-without-him/",
+    "https://us.plus500.com/en/newsandmarketinsights/28-december-week-ahead-us-chip-export-law-china-fed-minutes"
+   ]
+  },
+  {
+   "baslik": "ABD Merkez Bankası faiz artırıyor",
+   "onem": 3,
+   "ozet": "Fed 9 Aralık'ta faizi %4-4,25'e çıkardı ve 2027 için iki artış daha öngördü. 10 yıllık tahvil faizi %5 civarında. Yüksek faiz en çok borçla büyüyen ve kârı ileride beklenen şirketleri zorlar.",
+   "izle": "30 Aralık 22.00'de (Türkiye) toplantı tutanakları",
+   "sektorler": {
+    "bulut_veri_merkezi": -1,
+    "biyoinformatik": -1,
+    "uzay": -1,
+    "yapay_zeka": -1
+   },
+   "kaynaklar": [
+    "https://www.fxempire.com/forecasts/article/the-week-ahead-fed-minutes-test-stock-market-recovery-in-holiday-shortened-week-1655502",
+    "https://finance.biggo.com/news/9e2d17b0-020f-439c-9306-cdc9541befce"
+   ]
+  },
+  {
+   "baslik": "Hürmüz Boğazı'nda tanker saldırıları sürüyor",
+   "onem": 2,
+   "ozet": "Umman açıklarında pazar günü bir tanker vuruldu. İran, ABD'nin doğrudan görüşme önerisine yanıt vermedi ve boğazdan petrol akışı çatışma öncesinin yaklaşık %30 altında. Brent 88-91 dolar arasında. İran'ın mayına çarpan tankerlerle ilgili açıklamaları doğrulanmadı.",
+   "izle": "İran'ın görüşme önerisine yanıtı ve petrol fiyatı",
+   "sektorler": {
+    "uzay": 0,
+    "elektrik_uretim": 0
+   },
+   "kaynaklar": [
+    "https://easternherald.com/market/oil-prices-today-brent-90-us-iran-talks-hormuz-attacks/",
+    "https://www.riotimesonline.com/brent-crude-near-us90-iran-talks-hormuz-tankers"
+   ]
+  },
+  {
+   "baslik": "Yılın son haftasında işlem hacmi düşük",
+   "onem": 1,
+   "ozet": "Az işlem yapıldığı için fiyatlar habere normalden sert tepki verebilir. ABD borsaları 1 Ocak'ta kapalı.",
+   "izle": "31 Aralık'ta Çin sanayi verisi (Kasım'da 49,4 ile daralma bölgesindeydi)",
+   "sektorler": {},
+   "kaynaklar": [
+    "https://us.plus500.com/en/newsandmarketinsights/28-december-week-ahead-us-chip-export-law-china-fed-minutes"
+   ]
+  }
+ ]
+}

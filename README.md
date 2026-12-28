@@ -74,6 +74,7 @@ küçük olabilir. Temkinli dönemlerde bile getiri ortalamada artıdır; bu yü
 `dunya/<TARİH>.json` notu merkez bankası kararlarını, ticaret kısıtlamalarını, savaşları ve petrol arzını kaynaklarıyla
 tutar. Her raporda hangi sektörü hangi yönde etkileyebileceği ve izlenecek tarih görünür. Puana katılmaz, çünkü
 bu haberlerin etkisi geçmiş veriyle sınanamıyor. Not 7 gün sonra rapordan düşer.
+Haberlere en son ne zaman bakıldığı yazar; `gece` raporu bu bakış 2 saatten eskiyse uyarır.
 
 ## Bilinen sınırlar
 

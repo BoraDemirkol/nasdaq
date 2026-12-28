@@ -378,7 +378,8 @@ def test_index_compares_with_previous_close():
 
 def world_file(folder, day, **kw):
     event = {"baslik": "olay", "ozet": "özet", "onem": 2, "sektorler": {"uzay": -1}, "kaynaklar": ["https://x"], **kw}
-    (folder / f"{day}.json").write_text(json.dumps([event, {**event, "baslik": "büyük", "onem": 3}]))
+    (folder / f"{day}.json").write_text(json.dumps(
+        {"kontrol": f"{day}T12:00:00+03:00", "olaylar": [event, {**event, "baslik": "büyük", "onem": 3}]}))
 
 
 def test_world_news_expires_and_sorts_by_importance(tmp_path):
@@ -394,3 +395,18 @@ def test_world_news_rejects_bad_entries(tmp_path, bad):
     world_file(tmp_path, "2026-12-28", **bad)
     with pytest.raises(ValueError):
         dunya.load(tmp_path, date(2026, 12, 28), {"uzay"})
+
+
+def test_old_news_check_is_flagged(tmp_path):
+    world_file(tmp_path, "2026-12-28")
+    world = dunya.load(tmp_path, date(2026, 12, 28), {"uzay"})
+    text = lambda hours: "\n".join(dunya.section(world, {"uzay": "Uzay"}, world[0] + timedelta(hours=hours)))
+    assert "Uyarı" not in text(1) and "Uyarı" in text(3)
+
+
+def test_sharpest_move_finds_the_half_hour():
+    t0 = 1_800_000_000
+    payload = chart([t0, t0 + 1800, t0 + 3600, t0 + 7200], [100.0, 99.8, 98.8, 97.0])
+    start, end, change = seans.sharpest_move(payload)
+    assert (start.timestamp(), end.timestamp()) == (t0 + 1800, t0 + 3600) and change == pytest.approx(98.8 / 99.8 - 1)
+    assert seans.sharpest_move(chart([], [])) is None

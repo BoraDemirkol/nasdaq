@@ -111,11 +111,15 @@ def gece(args) -> None:
                   if r["label"].startswith("Güçlü aday")]
     markets, failed = seans.fetch_all(list(seans.MARKETS))
     quotes, failed_stocks = seans.fetch_all([t for s in sectors for t in s.stocks])
+    try:
+        jump = seans.fetch_sharpest_move()
+    except Exception as exc:
+        jump, failed["NQ=F gün içi"] = None, f"{type(exc).__name__}: {exc}"
     world = dunya.load(Path(args.dunya), now.date(), {s.key for s in sectors})
     out = Path(args.cikti) / "gece"
     out.mkdir(parents=True, exist_ok=True)
     report = out / f"{now:%Y-%m-%d}.md"
-    report.write_text(session_report(now, sectors, markets, quotes, failed | failed_stocks, strong, world),
+    report.write_text(session_report(now, sectors, markets, quotes, failed | failed_stocks, strong, world, jump),
                       encoding="utf-8")
     print(f"{sum(q is not None for q in quotes.values())}/{len(quotes)} hissede seans dışı işlem var. Rapor: {report}")
 
