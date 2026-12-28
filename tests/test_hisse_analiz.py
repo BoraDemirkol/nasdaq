@@ -1,5 +1,6 @@
 import json
 from dataclasses import dataclass, replace
+from pathlib import Path
 from datetime import date, timedelta
 
 import pytest
@@ -423,3 +424,10 @@ def test_rumors_are_listed_apart_with_their_origin(tmp_path):
     news, rumors = text.split("### Söylentiler")
     assert "büyük" in news and "**olay**" not in news
     assert "**olay**" in rumors and "Kimden: Reuters. Olasılık: %89" in rumors
+
+
+def test_notes_in_the_repository_are_valid(tmp_path):
+    keys = {s.key for s in load_sectors()}
+    for path in (Path(__file__).parent.parent / "dunya").glob("*.json"):
+        (tmp_path / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+        assert dunya.load(tmp_path, date.fromisoformat(path.stem), keys)
