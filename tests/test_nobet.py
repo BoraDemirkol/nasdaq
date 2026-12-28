@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from hisse_analiz import nobet
 from hisse_analiz.config import load_sectors
 
@@ -47,8 +49,10 @@ def odds(tag="politics", jump=0.8, volume=9e6):
 
 
 def test_odds_jump_needs_topic_size_and_volume():
-    assert "%97" in nobet.odds_alarms([odds()])["olasilik:cuba"]
-    assert nobet.odds_alarms([odds(tag="nba"), odds(jump=0.05), odds(volume=1000)]) == {}
+    assert "%97" in nobet.odds_alarms(nobet.watched({"events": [odds(), odds(tag="nba")]}))["olasilik:cuba"]
+    assert nobet.odds_alarms([odds(jump=0.05), odds(volume=1000)]) == {}
+    with pytest.raises(ValueError):
+        nobet.watched({"events": [odds(tag="nba")]})
 
 
 def test_reddit_spike_only_for_listed_stocks():

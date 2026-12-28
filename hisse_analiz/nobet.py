@@ -3,6 +3,7 @@
 GitHub Actions her 15 dakikada bir çalıştırır (.github/workflows/nobet.yml); yalnızca standart kitaplığı kullanır.
 Olayı önceden bilmez, çabuk fark ettirir. Fiyat eşikleri son 10 haftada haftada yaklaşık 8 alarm veriyordu.
 """
+import gzip
 import json
 import os
 import re
@@ -16,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 NEW_YORK = ZoneInfo("America/New_York")
 FUTURES = "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1d&interval=5m&includePrePost=true"
-ODDS = "https://gamma-api.polymarket.com/events?active=true&closed=false&order=volume24hr&ascending=false&limit=100"
+ODDS = "https://gamma-api.polymarket.com/events/keyset?closed=false&order=volume24hr&ascending=false&limit=100"
 REDDIT = "https://apewisdom.io/api/v1.0/filter/all-stocks/page/1"
 TRUMP = "https://www.trumpstruth.org/feed?limit=30"
 
@@ -34,9 +35,10 @@ MAX_LOOKBACK = timedelta(hours=3)
 
 
 def get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read()
+        body = resp.read()
+        return gzip.decompress(body) if resp.headers.get("Content-Encoding") == "gzip" else body
 
 
 def largest_move(payload: dict, since: datetime) -> tuple[datetime, float] | None:
@@ -73,11 +75,17 @@ def price_alarm(move, posts: list[str]) -> dict[str, str]:
     return {"fiyat": text + (f" Aynı dakikalarda Trump paylaşımı: {posts[0]}" if posts else "")}
 
 
+def watched(payload: dict) -> list[dict]:
+    """Siyaset ve ekonomi olayları. Hiç yoksa veri biçimi değişmiştir; sessizce boş geçme."""
+    events = [e for e in payload["events"] if TOPICS & {t.get("slug") for t in e.get("tags") or []}]
+    if not events:
+        raise ValueError(f"{len(payload['events'])} olayın hiçbiri izlenen konularda değil")
+    return events
+
+
 def odds_alarms(events: list[dict]) -> dict[str, str]:
     out = {}
     for e in events:
-        if not TOPICS & {t.get("slug") for t in e.get("tags") or []}:
-            continue
         for m in e.get("markets") or []:
             jump = float(m.get("oneHourPriceChange") or 0)
             if abs(jump) >= ODDS_JUMP and float(m.get("volume24hr") or 0) >= ODDS_VOLUME:
@@ -143,7 +151,7 @@ def main() -> None:
     posts = attempt("Trump paylaşımları", lambda: market_posts(get(TRUMP), since - WINDOW), [])
     move = attempt("Vadeli", lambda: largest_move(json.loads(get(FUTURES)), since), None)
     alarms = price_alarm(move, posts)
-    alarms |= attempt("Polymarket", lambda: odds_alarms(json.loads(get(ODDS))), {})
+    alarms |= attempt("Polymarket", lambda: odds_alarms(watched(json.loads(get(ODDS)))), {})
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})
     print(f"En sert hareket: {move and f'{100 * move[1]:+.2f}%'}; ilgili paylaşım: {len(posts)}; işaret: {alarms or 'yok'}")
 
