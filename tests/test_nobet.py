@@ -88,7 +88,7 @@ def test_delayed_prices_between_two_runs_are_not_missed(tmp_path, monkeypatch):
     monkeypatch.setattr(nobet, "get", lambda url: replies[url].encode())
     monkeypatch.setattr(nobet, "fire", fired.append)
     monkeypatch.setenv("NOBET_DURUM", str(state))
-    monkeypatch.setenv("TARAMA_ANAHTARI", "x")
+    monkeypatch.setenv("GITHUB_TOKEN", "x")
     monkeypatch.delenv("DENEME", raising=False)
     nobet.main()
     assert len(fired) == 1 and "Nasdaq" in fired[0]

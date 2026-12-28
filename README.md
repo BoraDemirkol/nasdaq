@@ -84,7 +84,7 @@ başlatır: Nasdaq 100 vadelisinde yarım saatte %0,5 (ABD seansında %1) hareke
 aynı anda %0,25 hareket, Polymarket'te bir saatte 15 puanlık olasılık değişimi, listemizdeki bir hissenin Reddit'te birden çok
 anılması. Aynı işaret 4 saat susar, günde en çok 4 alarm gider. Olayı önceden bilmez. X (Twitter) ücretli olduğu için izlenmez.
 
-Taramayı başlatan anahtar depoda `TARAMA_ANAHTARI` gizli değeri olarak durur. Denemek için Actions sekmesinde Nöbetçi'yi
+Alarm, 1 numaralı çekme isteğine yorum olarak yazılır ve taramayı o yorum başlatır; bu isteği birleştirme ve kapatma. Denemek için Actions sekmesinde Nöbetçi'yi
 "deneme" kutusu işaretli çalıştır.
 
 ## Bilinen sınırlar

@@ -10,6 +10,7 @@ on:
         default: false
 permissions:
   contents: read
+  pull-requests: write
 concurrency:
   group: nobet
 jobs:
@@ -25,6 +26,5 @@ jobs:
           restore-keys: nobet-
       - run: python3 -m hisse_analiz.nobet
         env:
-          TARAMA_ANAHTARI: ${{ secrets.TARAMA_ANAHTARI }}
-          TARAMA_ID: trig_01RaiWanEVQ5LRRFzJZDqcWJ  # anahtar olmadan işe yaramaz, gizli değildir
+          GITHUB_TOKEN: ${{ github.token }}
           DENEME: ${{ inputs.deneme }}

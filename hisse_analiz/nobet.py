@@ -31,6 +31,7 @@ KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|fe
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
 QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yeniden alarm vermez
 MAX_PER_DAY = 4
+ALARM_PR = 1
 MAX_LOOKBACK = timedelta(hours=3)
 DELAY = timedelta(minutes=20)              # Yahoo vadeli fiyatını yaklaşık 10 dakika geç verir, mumlar 5 dakikalıktır
 
@@ -122,11 +123,11 @@ def tickers() -> set[str]:
 
 
 def fire(text: str) -> None:
-    body = json.dumps({"text": text}).encode()
+    """Alarm kanalı olan çekme isteğine yorum yaz; taramayı o yorum başlatır."""
     req = urllib.request.Request(
-        f"https://api.anthropic.com/v1/claude_code/routines/{os.environ['TARAMA_ID']}/fire", data=body,
-        headers={"Authorization": f"Bearer {os.environ['TARAMA_ANAHTARI']}", "anthropic-version": "2026-10-21",
-                 "Content-Type": "application/json"})
+        f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/issues/{ALARM_PR}/comments",
+        data=json.dumps({"body": text}).encode(),
+        headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         resp.read()
 
@@ -160,12 +161,12 @@ def main() -> None:
         alarms = {f"deneme:{now.isoformat()}": "Bu bir denemedir, tarama yapma; yalnızca bağlantının çalıştığını bildir."}
     sent = state.get("bildirilen", {})
     new = fresh(alarms, sent, now)
-    if new and os.environ.get("TARAMA_ANAHTARI"):
+    if new and os.environ.get("GITHUB_TOKEN"):
         fire("Nöbetçi alarmı:\n" + "\n".join(f"- {v}" for v in new.values()))
         sent |= {k: now.isoformat() for k in new if not k.startswith("deneme")}
-        print(f"Tarama başlatıldı: {len(new)} işaret")
+        print(f"Alarm gönderildi: {len(new)} işaret")
     elif new:
-        print("::warning::TARAMA_ANAHTARI tanımlı değil, tarama başlatılmadı")
+        print("::warning::GITHUB_TOKEN yok, alarm gönderilmedi")
     recent = {k: t for k, t in sent.items() if now - datetime.fromisoformat(t) < timedelta(days=2)}
     # Vadeli okunamadıysa aralığı kapatma ki sonraki çalıştırma aradaki hareketi de görsün.
     seen = state.get("son", since.isoformat()) if "Vadeli" in failed else now.isoformat()
