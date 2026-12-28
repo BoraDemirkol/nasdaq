@@ -1,0 +1,30 @@
+name: Nöbetçi
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      deneme:
+        description: Bağlantıyı denemek için örnek alarm gönder
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: nobet
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: nobet-durum.json
+          key: nobet-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nobet-
+      - run: python3 -m hisse_analiz.nobet
+        env:
+          TARAMA_ANAHTARI: ${{ secrets.TARAMA_ANAHTARI }}
+          TARAMA_ID: ${{ vars.TARAMA_ID }}
+          DENEME: ${{ inputs.deneme }}

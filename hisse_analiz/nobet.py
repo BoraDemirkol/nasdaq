@@ -1,0 +1,167 @@
+"""Ani olay nöbetçisi: piyasayı oynatan bir işaret görünce taramayı başlatır.
+
+GitHub Actions her 15 dakikada bir çalıştırır (.github/workflows/nobet.yml); yalnızca standart kitaplığı kullanır.
+Olayı önceden bilmez, çabuk fark ettirir. Fiyat eşikleri son 10 haftada haftada yaklaşık 8 alarm veriyordu.
+"""
+import json
+import os
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, time, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+NEW_YORK = ZoneInfo("America/New_York")
+FUTURES = "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1d&interval=5m&includePrePost=true"
+ODDS = "https://gamma-api.polymarket.com/events?active=true&closed=false&order=volume24hr&ascending=false&limit=100"
+REDDIT = "https://apewisdom.io/api/v1.0/filter/all-stocks/page/1"
+TRUMP = "https://www.trumpstruth.org/feed?limit=30"
+
+MOVE_OPEN, MOVE_CLOSED = 0.010, 0.005     # Nasdaq 100 vadelisinin yarım saatlik hareketi; ABD seansı içinde, dışında
+MOVE_WITH_POST = 0.0025                   # aynı dakikalarda Trump piyasayı ilgilendiren bir şey yazdıysa yeten hareket
+WINDOW = timedelta(minutes=30)
+ODDS_JUMP, ODDS_VOLUME = 0.15, 250_000    # bir saatte 15 puan; 24 saatlik hacim, dolar
+REDDIT_MENTIONS, REDDIT_TIMES = 50, 4     # 24 saatteki anılma sayısı ve önceki 24 saate göre kat
+TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "business", "tech", "ai"}
+KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
+                      r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
+QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yeniden alarm vermez
+MAX_PER_DAY = 4
+MAX_LOOKBACK = timedelta(hours=3)
+
+
+def get(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read()
+
+
+def largest_move(payload: dict, since: datetime) -> tuple[datetime, float] | None:
+    """`since`ten sonra biten yarım saatlik hareketlerin en büyüğü: (bitiş, değişim)."""
+    r = payload["chart"]["result"][0]
+    points = [(datetime.fromtimestamp(t, timezone.utc), c)
+              for t, c in zip(r.get("timestamp") or [], r["indicators"]["quote"][0].get("close") or []) if c]
+    moves = [(t1, c1 / c0 - 1) for i, (t0, c0) in enumerate(points)
+             for t1, c1 in points[i + 1:] if t1 - t0 <= WINDOW and t1 > since]
+    return max(moves, key=lambda m: abs(m[1]), default=None)
+
+
+def threshold(when: datetime) -> float:
+    ny = when.astimezone(NEW_YORK)
+    return MOVE_OPEN if ny.weekday() < 5 and time(9, 30) <= ny.time() < time(16) else MOVE_CLOSED
+
+
+def market_posts(feed: bytes, since: datetime) -> list[str]:
+    posts = []
+    for item in ET.fromstring(feed).iter("item"):
+        text = re.sub(r"<[^>]+>", " ", f"{item.findtext('title') or ''} {item.findtext('description') or ''}")
+        if parsedate_to_datetime(item.findtext("pubDate")) > since and KEYWORDS.search(text):
+            posts.append(" ".join(text.split())[:300])
+    return posts
+
+
+def price_alarm(move, posts: list[str]) -> dict[str, str]:
+    if not move:
+        return {}
+    when, change = move
+    if abs(change) < threshold(when) and not (posts and abs(change) >= MOVE_WITH_POST):
+        return {}
+    text = f"Nasdaq 100 vadelisi {when:%H:%M} UTC'de biten yarım saatte %{100 * change:+.2f} oynadı."
+    return {"fiyat": text + (f" Aynı dakikalarda Trump paylaşımı: {posts[0]}" if posts else "")}
+
+
+def odds_alarms(events: list[dict]) -> dict[str, str]:
+    out = {}
+    for e in events:
+        if not TOPICS & {t.get("slug") for t in e.get("tags") or []}:
+            continue
+        for m in e.get("markets") or []:
+            jump = float(m.get("oneHourPriceChange") or 0)
+            if abs(jump) >= ODDS_JUMP and float(m.get("volume24hr") or 0) >= ODDS_VOLUME:
+                now = float(m.get("lastTradePrice") or 0)
+                out[f"olasilik:{e.get('slug')}"] = (f"Polymarket, \"{m['question']}\": bir saatte "
+                                                    f"{100 * jump:+.0f} puan, şimdi %{100 * now:.0f}.")
+    return out
+
+
+def reddit_alarms(payload: dict, tickers: set[str]) -> dict[str, str]:
+    out = {}
+    for r in payload["results"]:
+        now, before = int(r["mentions"] or 0), int(r.get("mentions_24h_ago") or 0)
+        if r["ticker"] in tickers and now >= REDDIT_MENTIONS and now >= REDDIT_TIMES * max(before, 1):
+            out[f"reddit:{r['ticker']}"] = f"Reddit'te {r['ticker']} 24 saatte {now} kez anıldı, önceki 24 saatte {before}."
+    return out
+
+
+def fresh(alarms: dict[str, str], sent: dict[str, str], now: datetime) -> dict[str, str]:
+    """Yakın zamanda bildirilenleri ve günlük sınırı aşanları ayıkla."""
+    times = [datetime.fromisoformat(t) for t in sent.values()]
+    if len({t for t in times if now - t < timedelta(days=1)}) >= MAX_PER_DAY:
+        return {}
+    return {k: v for k, v in alarms.items() if k not in sent or now - datetime.fromisoformat(sent[k]) >= QUIET}
+
+
+def tickers() -> set[str]:
+    """sektorler.yaml'daki hisseler; nöbetçi paket kurmadan çalışsın diye YAML kitaplığı kullanılmaz."""
+    text = (Path(__file__).parent / "sektorler.yaml").read_text(encoding="utf-8")
+    return set(re.findall(r"\b([A-Z][A-Z.\-]{0,5}):\s*\d{3,}", text))
+
+
+def fire(text: str) -> None:
+    body = json.dumps({"text": text}).encode()
+    req = urllib.request.Request(
+        f"https://api.anthropic.com/v1/claude_code/routines/{os.environ['TARAMA_ID']}/fire", data=body,
+        headers={"Authorization": f"Bearer {os.environ['TARAMA_ANAHTARI']}", "anthropic-version": "2026-10-21",
+                 "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        resp.read()
+
+
+def main() -> None:
+    now = datetime.now(timezone.utc)
+    path = Path(os.environ.get("NOBET_DURUM", "nobet-durum.json"))
+    state = json.loads(path.read_text()) if path.exists() else {}
+    since = max(datetime.fromisoformat(state["son"]) if "son" in state else now - WINDOW, now - MAX_LOOKBACK)
+
+    failed = []
+
+    def attempt(name, action, default):
+        try:
+            result = action()
+            print(f"{name}: tamam")
+            return result
+        except Exception as exc:
+            failed.append(name)
+            print(f"::warning::{name} okunamadı: {type(exc).__name__}: {exc}")
+            return default
+
+    posts = attempt("Trump paylaşımları", lambda: market_posts(get(TRUMP), since - WINDOW), [])
+    move = attempt("Vadeli", lambda: largest_move(json.loads(get(FUTURES)), since), None)
+    alarms = price_alarm(move, posts)
+    alarms |= attempt("Polymarket", lambda: odds_alarms(json.loads(get(ODDS))), {})
+    alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})
+    print(f"En sert hareket: {move and f'{100 * move[1]:+.2f}%'}; ilgili paylaşım: {len(posts)}; işaret: {alarms or 'yok'}")
+
+    if os.environ.get("DENEME") == "true":
+        alarms = {f"deneme:{now.isoformat()}": "Bu bir denemedir, tarama yapma; yalnızca bağlantının çalıştığını bildir."}
+    sent = state.get("bildirilen", {})
+    new = fresh(alarms, sent, now)
+    if new and os.environ.get("TARAMA_ANAHTARI"):
+        fire("Nöbetçi alarmı:\n" + "\n".join(f"- {v}" for v in new.values()))
+        sent |= {k: now.isoformat() for k in new if not k.startswith("deneme")}
+        print(f"Tarama başlatıldı: {len(new)} işaret")
+    elif new:
+        print("::warning::TARAMA_ANAHTARI tanımlı değil, tarama başlatılmadı")
+    recent = {k: t for k, t in sent.items() if now - datetime.fromisoformat(t) < timedelta(days=2)}
+    # Vadeli okunamadıysa aralığı kapatma ki sonraki çalıştırma aradaki hareketi de görsün.
+    seen = state.get("son", since.isoformat()) if "Vadeli" in failed else now.isoformat()
+    path.write_text(json.dumps({"son": seen, "bildirilen": recent}))
+    if len(failed) == 4:
+        sys.exit("Hiçbir kaynak okunamadı")
+
+
+if __name__ == "__main__":
+    main()

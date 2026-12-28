@@ -1,0 +1,69 @@
+from datetime import datetime, timedelta, timezone
+
+from hisse_analiz import nobet
+from hisse_analiz.config import load_sectors
+
+NIGHT = datetime(2026, 12, 28, 7, 0, tzinfo=timezone.utc)    # New York'ta 02.00
+DAY = datetime(2026, 12, 28, 16, 0, tzinfo=timezone.utc)     # New York'ta 11.00
+
+
+def futures(start, closes):
+    times = [int((start + timedelta(minutes=5 * i)).timestamp()) for i in range(len(closes))]
+    return {"chart": {"result": [{"timestamp": times, "indicators": {"quote": [{"close": closes}]}}]}}
+
+
+def test_night_move_alarms_and_day_needs_more():
+    closes = [28058, 28040, 27987, 27940, 27911]
+    night = nobet.largest_move(futures(NIGHT, closes), NIGHT)
+    day = nobet.largest_move(futures(DAY, closes), DAY)
+    assert "fiyat" in nobet.price_alarm(night, [])
+    assert nobet.price_alarm(day, []) == {} and nobet.price_alarm(None, ["x"]) == {}
+
+
+def test_move_already_checked_is_ignored_and_slow_drift_is_not_a_jump():
+    closes = [100, 99, 99, 99, 99]
+    assert nobet.largest_move(futures(NIGHT, closes), NIGHT + timedelta(hours=1)) is None
+    drift = nobet.largest_move(futures(NIGHT, [100 - 0.05 * i for i in range(20)]), NIGHT)
+    assert nobet.price_alarm(drift, []) == {}
+
+
+def test_market_post_lowers_the_price_bar():
+    move = (NIGHT, -0.003)
+    assert nobet.price_alarm(move, []) == {}
+    assert "tariff" in nobet.price_alarm(move, ["New tariff on China"])["fiyat"]
+
+
+def test_feed_keeps_recent_market_posts():
+    item = "<item><title>{}</title><description/><pubDate>{}</pubDate></item>"
+    feed = ("<rss><channel>" + item.format("Strike on Cuba", "Mon, 28 Dec 2026 07:08:00 +0000")
+            + item.format("Happy birthday", "Mon, 28 Dec 2026 07:09:00 +0000")
+            + item.format("Tariff news", "Sun, 27 Dec 2026 07:08:00 +0000") + "</channel></rss>").encode()
+    assert nobet.market_posts(feed, NIGHT) == ["Strike on Cuba"]
+
+
+def odds(tag="politics", jump=0.8, volume=9e6):
+    return {"slug": "cuba", "tags": [{"slug": tag}], "markets": [
+        {"question": "US strike?", "oneHourPriceChange": jump, "volume24hr": volume, "lastTradePrice": 0.97}]}
+
+
+def test_odds_jump_needs_topic_size_and_volume():
+    assert "%97" in nobet.odds_alarms([odds()])["olasilik:cuba"]
+    assert nobet.odds_alarms([odds(tag="nba"), odds(jump=0.05), odds(volume=1000)]) == {}
+
+
+def test_reddit_spike_only_for_listed_stocks():
+    row = lambda t, now, before: {"ticker": t, "mentions": now, "mentions_24h_ago": before}
+    found = nobet.reddit_alarms({"results": [row("MU", 200, 40), row("GME", 900, 10), row("NVDA", 200, 150),
+                                             row("SNDK", 60, None)]}, {"MU", "NVDA", "SNDK"})
+    assert set(found) == {"reddit:MU", "reddit:SNDK"}
+
+
+def test_repeats_and_daily_limit_are_silent():
+    ago = lambda h: (NIGHT - timedelta(hours=h)).isoformat()
+    assert nobet.fresh({"fiyat": "x"}, {"fiyat": ago(1)}, NIGHT) == {}
+    assert nobet.fresh({"fiyat": "x"}, {"fiyat": ago(5)}, NIGHT)
+    assert nobet.fresh({"yeni": "x"}, {str(h): ago(h) for h in (2, 6, 10, 14)}, NIGHT) == {}
+
+
+def test_ticker_list_matches_the_config():
+    assert nobet.tickers() == {t for s in load_sectors() for t in s.stocks}
