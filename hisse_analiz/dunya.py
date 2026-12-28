@@ -31,6 +31,10 @@ def load(folder: Path, today: date, sector_keys: set[str]) -> tuple[datetime, li
         unknown = set(e["sektorler"]) - sector_keys
         if unknown or not set(e["sektorler"].values()) <= set(DIRECTION):
             raise ValueError(f"{path.name}: hatalı sektör ya da yön, {e['baslik']}")
+        if e.get("tur", "haber") not in ("haber", "söylenti"):
+            raise ValueError(f"{path.name}: tür haber ya da söylenti olmalı, {e['baslik']}")
+        if e.get("tur") == "söylenti" and not e.get("kim"):
+            raise ValueError(f"{path.name}: söylentiyi kimin yazdığı eksik, {e['baslik']}")
         if e["onem"] not in (1, 2, 3):
             raise ValueError(f"{path.name}: önem 1-3 olmalı, {e['baslik']}")
     return checked, sorted(events, key=lambda e: -e["onem"])
@@ -44,10 +48,23 @@ def section(world, names: dict[str, str], now: datetime | None = None) -> list[s
     if now and now - checked > STALE_AFTER:
         lines += [f"**Uyarı:** haberlere son bakış {checked:%Y-%m-%d %H.%M}. Sonraki olaylar burada yok.", ""]
     lines += [f"Haberlere son bakış: {checked:%Y-%m-%d %H.%M} (Türkiye). Hisse puanlarını değiştirmez; yönler beklentidir, kesin değildir.", ""]
+    rumors = [e for e in events if e.get("tur") == "söylenti"]
+    lines += _items([e for e in events if e not in rumors], names)
+    if rumors:
+        lines += ["", "### Söylentiler ve olasılığı artanlar", "",
+                  "Doğrulanmamış bilgilerdir ve yanlış çıkabilir. Yalnızca bir söylentiye bakarak alım yapma.", ""]
+        lines += _items(rumors, names)
+    return lines + [""]
+
+
+def _items(events: list[dict], names: dict[str, str]) -> list[str]:
+    lines = []
     for e in events:
         links = ", ".join(f"[{i}]({u})" for i, u in enumerate(e["kaynaklar"], 1))
         effect = "; ".join(f"{names[k]} {DIRECTION[v]}" for k, v in e["sektorler"].items())
         watch = f" İzlenecek: {e['izle']}." if e.get("izle") else ""
-        lines.append(f"- **{e['baslik']}** (önem {e['onem']}/3): {e['ozet']}{watch}"
+        source = f" Kimden: {e['kim']}." if e.get("kim") else ""
+        odds = f" Olasılık: {e['olasilik']}." if e.get("olasilik") else ""
+        lines.append(f"- **{e['baslik']}** (önem {e['onem']}/3): {e['ozet']}{source}{odds}{watch}"
                      + (f" Olası etki: {effect}." if effect else "") + f" {links}")
-    return lines + [""]
+    return lines

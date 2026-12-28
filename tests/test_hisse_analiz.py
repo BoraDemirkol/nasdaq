@@ -390,7 +390,8 @@ def test_world_news_expires_and_sorts_by_importance(tmp_path):
     assert dunya.load(tmp_path, date(2027, 1, 5), {"uzay"}) is None
 
 
-@pytest.mark.parametrize("bad", [{"kaynaklar": []}, {"sektorler": {"yok": 1}}, {"sektorler": {"uzay": 5}}, {"onem": 9}])
+@pytest.mark.parametrize("bad", [{"kaynaklar": []}, {"sektorler": {"yok": 1}}, {"sektorler": {"uzay": 5}}, {"onem": 9},
+                                 {"tur": "söylenti"}, {"tur": "dedikodu"}])
 def test_world_news_rejects_bad_entries(tmp_path, bad):
     world_file(tmp_path, "2026-12-28", **bad)
     with pytest.raises(ValueError):
@@ -410,3 +411,15 @@ def test_sharpest_move_finds_the_half_hour():
     start, end, change = seans.sharpest_move(payload)
     assert (start.timestamp(), end.timestamp()) == (t0 + 1800, t0 + 3600) and change == pytest.approx(98.8 / 99.8 - 1)
     assert seans.sharpest_move(chart([], [])) is None
+
+
+def test_rumors_are_listed_apart_with_their_origin(tmp_path):
+    world_file(tmp_path, "2026-12-28", tur="söylenti", kim="Reuters", olasilik="%89, geçen hafta %85")
+    path = tmp_path / "2026-12-28.json"
+    note = json.loads(path.read_text())
+    note["olaylar"][1] = {k: v for k, v in note["olaylar"][1].items() if k not in ("tur", "kim", "olasilik")}
+    path.write_text(json.dumps(note))
+    text = "\n".join(dunya.section(dunya.load(tmp_path, date(2026, 12, 28), {"uzay"}), {"uzay": "Uzay"}))
+    news, rumors = text.split("### Söylentiler")
+    assert "büyük" in news and "**olay**" not in news
+    assert "**olay**" in rumors and "Kimden: Reuters. Olasılık: %89" in rumors

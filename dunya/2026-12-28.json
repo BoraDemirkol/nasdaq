@@ -1,5 +1,5 @@
 {
- "kontrol": "2026-12-28T12:54+03:00",
+ "kontrol": "2026-12-28T17:39+03:00",
  "olaylar": [
   {
    "baslik": "ABD Küba'yı vurdu",
@@ -70,6 +70,71 @@
    "sektorler": {},
    "kaynaklar": [
     "https://us.plus500.com/en/newsandmarketinsights/28-december-week-ahead-us-chip-export-law-china-fed-minutes"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Trump, çip yasasının Çin'in Tayvan'a saldırısını \"kaçınılmaz\" yapacağını söylemiş",
+   "onem": 3,
+   "ozet": "Trump adına Cumhuriyetçi vekillere gönderilen bir mesajda bu uyarı yer alıyor. Dünyadaki gelişmiş çiplerin çoğu Tayvan'da üretildiği için gerilim çip hisselerini doğrudan etkiler. Beyaz Saray yasayı yalnızca \"gereksiz müdahale\" diye niteledi.",
+   "kim": "Axios mesajın tam metnine ulaştı (27 Aralık), WSJ de yazdı",
+   "olasilik": "Polymarket'te Çin'in 2027 sonuna kadar Tayvan'ı işgali %8 (27 Aralık)",
+   "izle": "Pekin ve Taipei'den gelecek açıklamalar",
+   "sektorler": {
+    "yari_iletken": -1,
+    "depolama_sunucu": -1,
+    "uzay": 1
+   },
+   "kaynaklar": [
+    "https://www.axios.com/2026/12/27/trump-china-taiwan-invasion",
+    "https://qz.com/trump-chip-export-bill-taiwan-attack-warning-122826",
+    "https://polymarket.com/event/will-china-invade-taiwan-by-december-31-2027"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Çin nadir toprak ihracatını tamamen yasaklamayı tartışıyor",
+   "onem": 3,
+   "ozet": "Çip yasası yürürlüğe girerse misilleme olarak düşünülüyor. Nadir topraklar çip makinelerinde, motorlarda ve savunma sanayisinde kullanılıyor. Karar verilip verilmediği bilinmiyor.",
+   "kim": "Reuters, konuyu bilen iki kişiye dayanarak (23 Aralık)",
+   "izle": "1 Ocak sonrası Çin Ticaret Bakanlığı açıklaması",
+   "sektorler": {
+    "yari_iletken": -1,
+    "elektrik_ekipmani": -1,
+    "uzay": -1
+   },
+   "kaynaklar": [
+    "https://finance.yahoo.com/economy/policy/articles/china-weighs-rare-earth-export-092512309.html"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Intel, Çinli devlerden 20 milyar doları aşan çip sözü almış",
+   "onem": 2,
+   "ozet": "ByteDance, Alibaba ve Tencent'in 2 milyondan fazla Crescent Island çipi için söz verdiği yazıldı. Haberde kesin sipariş olup olmadığı çelişkili, yeni çip yasasının satışı engelleyip engellemeyeceği de belli değil.",
+   "kim": "Reuters, konuyu bilen üç kişiye dayanarak (22 Aralık)",
+   "izle": "Yasanın Crescent Island'ı kapsayıp kapsamadığı",
+   "sektorler": {
+    "yari_iletken": 0
+   },
+   "kaynaklar": [
+    "https://finance.yahoo.com/technology/ai/articles/exclusive-intel-wins-major-china-063206159.html"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Ocakta yeni faiz artışı olasılığı yükseldi",
+   "onem": 2,
+   "ozet": "Tahmin piyasaları 27 Ocak toplantısında artışı neredeyse kesin görüyor. Beklenti büyük ölçüde fiyatlara girdiği için asıl sürpriz artırmama kararı olur.",
+   "kim": "Kalshi ve Polymarket fiyatları (27 Aralık)",
+   "olasilik": "Kalshi'de %89, bir hafta önce %85",
+   "izle": "30 Aralık 22.00 (Türkiye) Fed tutanakları",
+   "sektorler": {
+    "bulut_veri_merkezi": -1,
+    "biyoinformatik": -1
+   },
+   "kaynaklar": [
+    "https://defirate.com/odds/fed-decision/"
    ]
   }
  ]
