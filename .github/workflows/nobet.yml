@@ -26,5 +26,5 @@ jobs:
       - run: python3 -m hisse_analiz.nobet
         env:
           TARAMA_ANAHTARI: ${{ secrets.TARAMA_ANAHTARI }}
-          TARAMA_ID: ${{ vars.TARAMA_ID }}
+          TARAMA_ID: trig_01RaiWanEVQ5LRRFzJZDqcWJ  # anahtar olmadan işe yaramaz, gizli değildir
           DENEME: ${{ inputs.deneme }}

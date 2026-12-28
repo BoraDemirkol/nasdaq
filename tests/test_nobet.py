@@ -53,9 +53,11 @@ def test_odds_jump_needs_topic_size_and_volume():
 
 def test_reddit_spike_only_for_listed_stocks():
     row = lambda t, now, before: {"ticker": t, "mentions": now, "mentions_24h_ago": before}
-    found = nobet.reddit_alarms({"results": [row("MU", 200, 40), row("GME", 900, 10), row("NVDA", 200, 150),
-                                             row("SNDK", 60, None)]}, {"MU", "NVDA", "SNDK"})
-    assert set(found) == {"reddit:MU", "reddit:SNDK"}
+    ours = {"MU", "NVDA", "SNDK"}
+    calm = [row("SPY", 1000, 1000), row("GME", 900, 10), row("NVDA", 200, 150), row("SNDK", 60, None)]
+    assert set(nobet.reddit_alarms({"results": [*calm, row("MU", 400, 40)]}, ours)) == {"reddit:MU"}
+    monday = [row("SPY", 1000, 200), row("NVDA", 600, 100), row("MU", 300, 60)]
+    assert nobet.reddit_alarms({"results": monday}, ours) == {}
 
 
 def test_repeats_and_daily_limit_are_silent():

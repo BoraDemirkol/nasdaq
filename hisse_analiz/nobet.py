@@ -24,7 +24,7 @@ MOVE_OPEN, MOVE_CLOSED = 0.010, 0.005     # Nasdaq 100 vadelisinin yarım saatli
 MOVE_WITH_POST = 0.0025                   # aynı dakikalarda Trump piyasayı ilgilendiren bir şey yazdıysa yeten hareket
 WINDOW = timedelta(minutes=30)
 ODDS_JUMP, ODDS_VOLUME = 0.15, 250_000    # bir saatte 15 puan; 24 saatlik hacim, dolar
-REDDIT_MENTIONS, REDDIT_TIMES = 50, 4     # 24 saatteki anılma sayısı ve önceki 24 saate göre kat
+REDDIT_MENTIONS, REDDIT_TIMES = 150, 4    # 24 saatteki anılma sayısı ve listenin geneline göre kat
 TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "business", "tech", "ai"}
 KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
@@ -34,7 +34,7 @@ MAX_LOOKBACK = timedelta(hours=3)
 
 
 def get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read()
 
@@ -88,11 +88,13 @@ def odds_alarms(events: list[dict]) -> dict[str, str]:
 
 
 def reddit_alarms(payload: dict, tickers: set[str]) -> dict[str, str]:
+    """Hafta sonundan sonra bütün hisseler daha çok anılır; bu yüzden artış listenin toplam artışıyla karşılaştırılır."""
+    rows = [(r["ticker"], int(r["mentions"] or 0), int(r.get("mentions_24h_ago") or 0)) for r in payload["results"]]
+    overall = max(1.0, sum(now for _, now, _ in rows) / max(1, sum(before for *_, before in rows)))
     out = {}
-    for r in payload["results"]:
-        now, before = int(r["mentions"] or 0), int(r.get("mentions_24h_ago") or 0)
-        if r["ticker"] in tickers and now >= REDDIT_MENTIONS and now >= REDDIT_TIMES * max(before, 1):
-            out[f"reddit:{r['ticker']}"] = f"Reddit'te {r['ticker']} 24 saatte {now} kez anıldı, önceki 24 saatte {before}."
+    for ticker, now, before in rows:
+        if ticker in tickers and now >= REDDIT_MENTIONS and now >= REDDIT_TIMES * overall * max(before, 1):
+            out[f"reddit:{ticker}"] = f"Reddit'te {ticker} 24 saatte {now} kez anıldı, önceki 24 saatte {before}."
     return out
 
 
