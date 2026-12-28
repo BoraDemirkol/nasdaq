@@ -32,6 +32,7 @@ KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|fe
 QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yeniden alarm vermez
 MAX_PER_DAY = 4
 MAX_LOOKBACK = timedelta(hours=3)
+DELAY = timedelta(minutes=20)              # Yahoo vadeli fiyatını yaklaşık 10 dakika geç verir, mumlar 5 dakikalıktır
 
 
 def get(url: str) -> bytes:
@@ -148,8 +149,8 @@ def main() -> None:
             print(f"::warning::{name} okunamadı: {type(exc).__name__}: {exc}")
             return default
 
-    posts = attempt("Trump paylaşımları", lambda: market_posts(get(TRUMP), since - WINDOW), [])
-    move = attempt("Vadeli", lambda: largest_move(json.loads(get(FUTURES)), since), None)
+    posts = attempt("Trump paylaşımları", lambda: market_posts(get(TRUMP), since - DELAY - WINDOW), [])
+    move = attempt("Vadeli", lambda: largest_move(json.loads(get(FUTURES)), since - DELAY), None)
     alarms = price_alarm(move, posts)
     alarms |= attempt("Polymarket", lambda: odds_alarms(watched(json.loads(get(ODDS)))), {})
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})

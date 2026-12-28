@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -73,3 +74,23 @@ def test_repeats_and_daily_limit_are_silent():
 
 def test_ticker_list_matches_the_config():
     assert nobet.tickers() == {t for s in load_sectors() for t in s.stocks}
+
+
+def test_delayed_prices_between_two_runs_are_not_missed(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc)
+    # Önceki çalıştırma 15 dakika önceydi; sert hareketin fiyatı o sırada henüz yayımlanmamıştı.
+    prices = futures(now - timedelta(minutes=30), [100, 100, 97])
+    state = tmp_path / "durum.json"
+    state.write_text(json.dumps({"son": (now - timedelta(minutes=15)).isoformat()}))
+    replies = {nobet.FUTURES: json.dumps(prices), nobet.TRUMP: "<rss/>", nobet.REDDIT: '{"results": []}',
+               nobet.ODDS: json.dumps({"events": [odds(jump=0)]})}
+    fired = []
+    monkeypatch.setattr(nobet, "get", lambda url: replies[url].encode())
+    monkeypatch.setattr(nobet, "fire", fired.append)
+    monkeypatch.setenv("NOBET_DURUM", str(state))
+    monkeypatch.setenv("TARAMA_ANAHTARI", "x")
+    monkeypatch.delenv("DENEME", raising=False)
+    nobet.main()
+    assert len(fired) == 1 and "Nasdaq" in fired[0]
+    nobet.main()
+    assert len(fired) == 1
