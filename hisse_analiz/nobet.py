@@ -22,7 +22,7 @@ REDDIT = "https://apewisdom.io/api/v1.0/filter/all-stocks/page/1"
 TRUMP = "https://www.trumpstruth.org/feed?limit=30"
 
 MOVE_OPEN, MOVE_CLOSED = 0.010, 0.005     # Nasdaq 100 vadelisinin yarım saatlik hareketi; ABD seansı içinde, dışında
-MOVE_WITH_POST = 0.0025                   # aynı dakikalarda Trump piyasayı ilgilendiren bir şey yazdıysa yeten hareket
+WITH_POST = 0.5                           # aynı dakikalarda Trump piyasayı ilgilendiren bir şey yazdıysa eşiğin bu kadarı yeter
 WINDOW = timedelta(minutes=30)
 ODDS_JUMP, ODDS_VOLUME = 0.15, 250_000    # bir saatte 15 puan; 24 saatlik hacim, dolar
 REDDIT_MENTIONS, REDDIT_TIMES = 150, 4    # 24 saatteki anılma sayısı ve listenin geneline göre kat
@@ -71,7 +71,7 @@ def price_alarm(move, posts: list[str]) -> dict[str, str]:
     if not move:
         return {}
     when, change = move
-    if abs(change) < threshold(when) and not (posts and abs(change) >= MOVE_WITH_POST):
+    if abs(change) < threshold(when) and not (posts and abs(change) >= WITH_POST * threshold(when)):
         return {}
     text = f"Nasdaq 100 vadelisi {when:%H:%M} UTC'de biten yarım saatte %{100 * change:+.2f} oynadı."
     return {"fiyat": text + (f" Aynı dakikalarda Trump paylaşımı: {posts[0]}" if posts else "")}

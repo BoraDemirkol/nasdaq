@@ -34,6 +34,8 @@ def test_market_post_lowers_the_price_bar():
     move = (NIGHT, -0.003)
     assert nobet.price_alarm(move, []) == {}
     assert "tariff" in nobet.price_alarm(move, ["New tariff on China"])["fiyat"]
+    # 29 Aralık 2026: ABD açılışındaki sıradan %0,29'luk oynama bir paylaşıma denk gelip boşuna alarm vermişti.
+    assert nobet.price_alarm((DAY, 0.0029), ["Iran is desperate to make a Deal"]) == {}
 
 
 def test_feed_keeps_recent_market_posts():
