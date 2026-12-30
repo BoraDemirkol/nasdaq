@@ -19,10 +19,10 @@ NEW_YORK = ZoneInfo("America/New_York")
 FUTURES = "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1d&interval=5m&includePrePost=true"
 ODDS = "https://gamma-api.polymarket.com/events/keyset?closed=false&order=volume24hr&ascending=false&limit=100"
 REDDIT = "https://apewisdom.io/api/v1.0/filter/all-stocks/page/1"
-TRUMP = "https://www.trumpstruth.org/feed?limit=30"
+TRUMP = "https://www.trumpstruth.org/feed?limit=100"
 
 MOVE_OPEN, MOVE_CLOSED = 0.010, 0.005     # Nasdaq 100 vadelisinin yarım saatlik hareketi; ABD seansı içinde, dışında
-WITH_POST = 0.5                           # aynı dakikalarda Trump piyasayı ilgilendiren bir şey yazdıysa eşiğin bu kadarı yeter
+WITH_POST = 0.8                           # aynı dakikalarda Trump piyasayı ilgilendiren bir şey yazdıysa eşiğin bu kadarı yeter
 WINDOW = timedelta(minutes=30)
 ODDS_JUMP, ODDS_VOLUME = 0.15, 250_000    # bir saatte 15 puan; 24 saatlik hacim, dolar
 REDDIT_MENTIONS, REDDIT_TIMES = 150, 4    # 24 saatteki anılma sayısı ve listenin geneline göre kat
@@ -59,12 +59,14 @@ def threshold(when: datetime) -> float:
 
 
 def market_posts(feed: bytes, since: datetime) -> list[str]:
-    posts = []
+    """`since`ten sonraki paylaşımlar; aynı metnin yeniden paylaşımı yeni haber değildir, sayılmaz."""
+    items = []
     for item in ET.fromstring(feed).iter("item"):
         text = re.sub(r"<[^>]+>", " ", f"{item.findtext('title') or ''} {item.findtext('description') or ''}")
-        if parsedate_to_datetime(item.findtext("pubDate")) > since and KEYWORDS.search(text):
-            posts.append(" ".join(text.split())[:300])
-    return posts
+        items.append((parsedate_to_datetime(item.findtext("pubDate")), " ".join(text.split())[:300]))
+    old = {text for when, text in items if when <= since}
+    return [f"({when.astimezone(timezone.utc):%d.%m %H:%M} UTC) {text}" for when, text in items
+            if when > since and text not in old and KEYWORDS.search(text)]
 
 
 def price_alarm(move, posts: list[str]) -> dict[str, str]:

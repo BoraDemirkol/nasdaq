@@ -82,7 +82,7 @@ Haberlere en son ne zaman bakıldığı yazar; `gece` raporu bu bakış 2 saatte
 `.github/workflows/nobet.yml` 15 dakikada bir `hisse_analiz/nobet.py` dosyasını çalıştırır (GitHub'ın takvimi geciktiği için
 her çalışma sonrakini başlatır; durdurmak için Actions sekmesinde Nöbetçi'yi devre dışı bırak) ve şu işaretlerden birinde taramayı
 başlatır: Nasdaq 100 vadelisinde yarım saatte %0,5 (ABD seansında %1) hareket, Trump'ın piyasayı ilgilendiren paylaşımıyla
-aynı anda bunun yarısı kadar hareket, Polymarket'te bir saatte 15 puanlık olasılık değişimi, listemizdeki bir hissenin Reddit'te birden çok
+aynı anda bunun beşte dördü kadar hareket, Polymarket'te bir saatte 15 puanlık olasılık değişimi, listemizdeki bir hissenin Reddit'te birden çok
 anılması. Aynı işaret 4 saat susar, günde en çok 4 alarm gider. Olayı önceden bilmez. X (Twitter) ücretli olduğu için izlenmez.
 
 Alarm, 1 numaralı çekme isteğine yorum olarak yazılır ve taramayı o yorum başlatır. İstek birleştirilmiş olsa da çalışır; yorumlarını kilitleme. Denemek için Actions sekmesinde Nöbetçi'yi

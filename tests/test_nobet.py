@@ -31,19 +31,21 @@ def test_move_already_checked_is_ignored_and_slow_drift_is_not_a_jump():
 
 
 def test_market_post_lowers_the_price_bar():
-    move = (NIGHT, -0.003)
+    move = (NIGHT, -0.0045)
     assert nobet.price_alarm(move, []) == {}
     assert "tariff" in nobet.price_alarm(move, ["New tariff on China"])["fiyat"]
     # 29 Aralık 2026: ABD açılışındaki sıradan %0,29'luk oynama bir paylaşıma denk gelip boşuna alarm vermişti.
     assert nobet.price_alarm((DAY, 0.0029), ["Iran is desperate to make a Deal"]) == {}
+    assert nobet.price_alarm((NIGHT, -0.0026), ["prisoner swap"]) == {}
 
 
 def test_feed_keeps_recent_market_posts():
     item = "<item><title>{}</title><description/><pubDate>{}</pubDate></item>"
     feed = ("<rss><channel>" + item.format("Strike on Cuba", "Mon, 28 Dec 2026 07:08:00 +0000")
             + item.format("Happy birthday", "Mon, 28 Dec 2026 07:09:00 +0000")
+            + item.format("Tariff news", "Mon, 28 Dec 2026 07:10:00 +0000")
             + item.format("Tariff news", "Sun, 27 Dec 2026 07:08:00 +0000") + "</channel></rss>").encode()
-    assert nobet.market_posts(feed, NIGHT) == ["Strike on Cuba"]
+    assert nobet.market_posts(feed, NIGHT) == ["(28.12 07:08 UTC) Strike on Cuba"]
 
 
 def odds(tag="politics", jump=0.8, volume=9e6):
