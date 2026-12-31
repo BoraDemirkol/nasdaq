@@ -1,13 +1,13 @@
 {
- "kontrol": "2026-12-31T04:01+03:00",
+ "kontrol": "2026-12-31T04:44+03:00",
  "olaylar": [
   {
    "tur": "söylenti",
    "baslik": "ABD İran'a yeniden saldırmış olabilir",
    "onem": 3,
-   "ozet": "Polymarket'te ateşkesin yıl sonuna kadar süreceği olasılığı 31 Aralık 03.43-03.58 (Türkiye) arasında çöktü. Bu bahis yalnızca ABD İran topraklarını havadan ya da füzeyle vurursa kaybediyor. Trump aynı akşam yeni saldırıları görüşmek için güvenlik ekibini toplayacaktı. Saldırıyı doğrulayan bir haber 04.00 itibarıyla bulunamadı.",
+   "ozet": "Polymarket'te ateşkesin yıl sonuna kadar süreceği olasılığı 31 Aralık 03.43-03.58 (Türkiye) arasında çöktü. Bu bahis yalnızca ABD İran topraklarını havadan ya da füzeyle vurursa kaybediyor. Trump aynı akşam yeni saldırıları görüşmek için güvenlik ekibini toplayacaktı. Saldırıyı doğrulayan ya da yalanlayan bir haber 04.44 itibarıyla bulunamadı; son haberler henüz karar verilmediğini yazıyor.",
    "kim": "Saldırı işareti yalnızca bahis fiyatından; toplantıyı Axios üç ABD yetkilisine dayanarak yazdı (30 Aralık)",
-   "olasilik": "ateşkesin sürmesi %6, bir saat önce yaklaşık %90",
+   "olasilik": "ateşkesin sürmesi 04.29'da %4, 03.00 civarında yaklaşık %90",
    "izle": "ABD ordusunun (CENTCOM) ya da Trump'ın açıklaması ve petrol fiyatı",
    "sektorler": {
     "uzay": 1,
@@ -18,7 +18,8 @@
    "kaynaklar": [
     "https://axios.com/2026/12/30/trump-iran-meeting-national-security-team",
     "https://www.israelhayom.com/2026/12/30/israel-on-alert-as-trump-weighs-fresh-strikes-on-iran",
-    "https://www.frenzycap.com/predictions/polymarket/0x2babfad04bfc361eb85f62620b5cab6ffc8a0164e5a2b1ded9338d2ad156460f"
+    "https://www.frenzycap.com/predictions/polymarket/0x2babfad04bfc361eb85f62620b5cab6ffc8a0164e5a2b1ded9338d2ad156460f",
+    "https://tldrdailynews.com/news/nation/geopolitics/trump-weighs-renewed-strikes-on-iran-after-mar-a-lago-security-meeting-undvx3mz"
    ]
   },
   {
