@@ -108,3 +108,20 @@ def test_frozen_futures_fall_back_to_the_fund(monkeypatch):
     replies[nobet.FUTURES] = live
     replies[nobet.BACKUP] = None
     assert nobet.price_data(NIGHT) == live
+
+
+def test_last_price_is_compared_between_runs_when_candles_are_missing():
+    def quote(when, price):
+        return {"chart": {"result": [{"meta": {"symbol": "NQ=F", "regularMarketTime": when, "regularMarketPrice": price}}]}}
+    state = {}
+    assert nobet.sampled_move(quote(1000, 100.0), state) is None
+    assert nobet.sampled_move(quote(1000, 100.0), state) is None
+    when, change = nobet.sampled_move(quote(4600, 99.0), state)
+    assert when.timestamp() == 4600 and round(change, 4) == -0.01
+    assert nobet.sampled_move(quote(14600, 90.0), state) is None
+
+
+def test_follow_up_lists_only_alarmed_open_markets():
+    events = [{"slug": "a", "markets": [{"question": "Q1", "lastTradePrice": 0.4}, {"question": "Q2", "closed": True}]},
+              {"slug": "b", "markets": [{"question": "Q3", "lastTradePrice": 0.9}]}]
+    assert nobet.follow_up(events, {"olasilik:a": "x"}) == ["Q1 %40"]

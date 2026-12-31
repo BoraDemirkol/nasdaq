@@ -34,6 +34,7 @@ QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yenid
 MAX_PER_DAY = 4
 ALARM_PR = 1
 MAX_LOOKBACK = timedelta(hours=3)
+SAMPLE_GAP = timedelta(minutes=75)         # mum yokken Yahoo son fiyatı saatte bir yeniler
 MAX_AGE = timedelta(minutes=45)            # bundan eski fiyat donmuş sayılır
 DELAY = timedelta(minutes=20)              # Yahoo vadeli fiyatını yaklaşık 10 dakika geç verir, mumlar 5 dakikalıktır
 
@@ -71,8 +72,29 @@ def price_data(now: datetime) -> dict:
     if now - last_price_time(backup) <= MAX_AGE:
         print("Vadeli fiyatı eski, QQQ kullanıldı")
         return backup
-    print("::warning::Vadeli ve QQQ fiyatı eski; piyasa kapalı değilse sert hareket görülemez")
+    print("Vadeli ve QQQ mumları eski, yalnızca son fiyat karşılaştırılıyor")
     return futures
+
+
+def sampled_move(payload: dict, state: dict) -> tuple[datetime, float] | None:
+    """Mum gelmediğinde son fiyatı önceki çalıştırmalarda görülenle karşılaştır; son fiyatı `state`e yazar."""
+    meta = payload["chart"]["result"][0].get("meta") or {}
+    if meta.get("symbol") != "NQ=F" or not meta.get("regularMarketPrice"):
+        return None
+    when, price = int(meta["regularMarketTime"]), float(meta["regularMarketPrice"])
+    before = state.get("ornek")
+    if before and when <= before[0]:
+        return None
+    state["ornek"] = [when, price]
+    if not before or when - before[0] > SAMPLE_GAP.total_seconds():
+        return None
+    return datetime.fromtimestamp(when, timezone.utc), price / before[1] - 1
+
+
+def futures_move(now: datetime, since: datetime, state: dict) -> tuple[datetime, float] | None:
+    data = price_data(now)
+    sampled = sampled_move(data, state)
+    return largest_move(data, since) if now - last_price_time(data) <= MAX_AGE else sampled
 
 
 def threshold(when: datetime) -> float:
@@ -97,7 +119,7 @@ def price_alarm(move, posts: list[str]) -> dict[str, str]:
     when, change = move
     if abs(change) < threshold(when) and not (posts and abs(change) >= WITH_POST * threshold(when)):
         return {}
-    text = f"Nasdaq 100 vadelisi {when:%H:%M} UTC'de biten yarım saatte %{100 * change:+.2f} oynadı."
+    text = f"Nasdaq 100 vadelisi {when:%H:%M} UTC'ye kadar yarım-bir saatte %{100 * change:+.2f} oynadı."
     return {"fiyat": text + (f" Aynı dakikalarda Trump paylaşımı: {posts[0]}" if posts else "")}
 
 
@@ -119,6 +141,13 @@ def odds_alarms(events: list[dict]) -> dict[str, str]:
                 out[f"olasilik:{e.get('slug')}"] = (f"Polymarket, \"{m['question']}\": bir saatte "
                                                     f"{100 * jump:+.0f} puan, şimdi %{100 * now:.0f}.")
     return out
+
+
+def follow_up(events: list[dict], sent: dict[str, str]) -> list[str]:
+    """Son iki günde alarm vermiş olayların güncel olasılıkları; günlüğe yazılır, alarm vermez."""
+    return [f"{m['question']} %{100 * float(m.get('lastTradePrice') or 0):.0f}"
+            for e in events if f"olasilik:{e.get('slug')}" in sent
+            for m in e.get("markets") or [] if not m.get("closed")]
 
 
 def reddit_alarms(payload: dict, tickers: set[str]) -> dict[str, str]:
@@ -175,9 +204,12 @@ def main() -> None:
             return default
 
     posts = attempt("Trump paylaşımları", lambda: market_posts(get(TRUMP), since - DELAY - WINDOW), [])
-    move = attempt("Vadeli", lambda: largest_move(price_data(now), since - DELAY), None)
+    move = attempt("Vadeli", lambda: futures_move(now, since - DELAY, state), None)
     alarms = price_alarm(move, posts)
-    alarms |= attempt("Polymarket", lambda: odds_alarms(watched(json.loads(get(ODDS)))), {})
+    events = attempt("Polymarket", lambda: watched(json.loads(get(ODDS))), [])
+    alarms |= odds_alarms(events)
+    for line in follow_up(events, state.get("bildirilen", {})):
+        print("Takip:", line)
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})
     print(f"En sert hareket: {move and f'{100 * move[1]:+.2f}%'}; ilgili paylaşım: {len(posts)}; işaret: {alarms or 'yok'}")
 
@@ -194,7 +226,7 @@ def main() -> None:
     recent = {k: t for k, t in sent.items() if now - datetime.fromisoformat(t) < timedelta(days=2)}
     # Vadeli okunamadıysa aralığı kapatma ki sonraki çalıştırma aradaki hareketi de görsün.
     seen = state.get("son", since.isoformat()) if "Vadeli" in failed else now.isoformat()
-    path.write_text(json.dumps({"son": seen, "bildirilen": recent}))
+    path.write_text(json.dumps({"son": seen, "bildirilen": recent, "ornek": state.get("ornek")}))
     if len(failed) == 4:
         sys.exit("Hiçbir kaynak okunamadı")
 
