@@ -1,13 +1,12 @@
 {
- "kontrol": "2026-12-31T08:09+03:00",
+ "kontrol": "2026-12-31T23:17+03:00",
  "olaylar": [
   {
    "tur": "söylenti",
    "baslik": "Trump İran'a yeni büyük saldırıları tartıyor",
    "onem": 3,
-   "ozet": "Güvenlik ekibi 30 Aralık akşamı toplandı, karar açıklanmadı. 08.09 itibarıyla İran topraklarına yeni bir saldırı bildiren haber bulunamadı. Brent bu haberle Asya'da yaklaşık %2,9 yükseldi. Gece Polymarket'teki ateşkes olasılığının çökmesi saldırı kanıtı değil: bahsin sonucu itirazda, nedeni doğrulanamadı.",
-   "kim": "New York Times, Reuters, WSJ ve Axios, ABD yetkililerine dayanarak",
-   "olasilik": "Polymarket: ateşkesin 8 Ocak'a kadar sürmesi %40; sonuç itirazı yüzünden güvenilir değil",
+   "ozet": "Trump 31 Aralık'ta Axios'a henüz karar vermediğini söyledi, karar günler içinde çıkabilir. Petrol yaklaşık %7 yükseldi, hisseler geriledi. İran topraklarına yeni bir saldırı bildiren haber bulunamadı. Polymarket'teki ateşkes bahsi eski olaylar yüzünden çöktü: New York Times, ABD uçaklarının son bir ayda Hürmüz kıyısındaki İran füze mevzilerini defalarca vurduğunu yazdı ve bahsin buna göre sonuçlanması istendi.",
+   "kim": "Trump (Axios'a) ve New York Times; saldırı ihtimalini ABD yetkilileri anlattı",
    "izle": "Trump'ın kararı ve ABD ordusunun (CENTCOM) açıklaması",
    "sektorler": {
     "uzay": 1,
@@ -16,16 +15,16 @@
     "ag_optik": -1
    },
    "kaynaklar": [
-    "https://axios.com/2026/12/30/trump-iran-meeting-national-security-team",
+    "https://www.axios.com/2026/12/31/trump-iran-war-major-combat-decision",
     "https://iranintl.com/en/liveblog/202612267802",
-    "https://www.arabtimesonline.com/news/trump-considers-major-iran-strikes-as-advisers-split-over-military-offensive-israel-raises-alert/",
-    "https://www.swissinfo.ch/eng/asian-stocks-decline,-brent-rallies-on-iran-report:-markets-wrap/92616744"
+    "https://financefeeds.com/why-is-the-stock-market-down-today-oil-jumps-6-and-the-10-year-yield-tops-5-1/",
+    "https://www.jfeed.com/news-world/polymarket-iran-ceasefire-odds-crash"
    ]
   },
   {
-   "baslik": "Fed tutanakları yeni faiz artışlarına işaret etti",
+   "baslik": "ABD tahvil faizi %5,2'ye yaklaştı",
    "onem": 3,
-   "ozet": "Üyelerin neredeyse tamamı ek artış bekliyor, bir iki üye aralıkta yarım puanlık artışı da makul bulmuş. S&P 500 30 Aralık'ı %0,8 düşüşle kapattı, 10 yıllık tahvil faizi %5,06.",
+   "ozet": "Fed tutanaklarında üyelerin neredeyse tamamı ek faiz artışı bekliyor. Petrolün yükselişi enflasyon kaygısını artırdı ve 10 yıllık faiz gün içinde %5,06'dan yaklaşık %5,19'a çıktı. Yüksek faiz, pahalı teknoloji hisselerini ve borçla büyüyen veri merkezlerini zorlar.",
    "izle": "27 Ocak Fed toplantısı",
    "sektorler": {
     "bulut_veri_merkezi": -1,
@@ -34,7 +33,20 @@
    },
    "kaynaklar": [
     "https://thecompanychronicle.com/story/stocks-close-sp500-down-0-8-percent-fed-minutes-hike-vix-december-30-2026",
-    "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low"
+    "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low",
+    "https://financefeeds.com/why-is-the-stock-market-down-today-oil-jumps-6-and-the-10-year-yield-tops-5-1/"
+   ]
+  },
+  {
+   "baslik": "ABD rafine bakıra %15 gümrük vergisi getiriyor",
+   "onem": 2,
+   "ozet": "Vergi 1 Ocak'ta başlıyor, New York bakır vadelileri gece %18'e varan oranda yükseldi. Bakır, kablo ve trafo üreticilerinin ana girdisidir; maliyetleri artabilir.",
+   "sektorler": {
+    "elektrik_ekipman": -1
+   },
+   "izle": "Üreticilerin maliyeti fiyatlara yansıtıp yansıtamadığı",
+   "kaynaklar": [
+    "https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-31-dow-sp-500-nasdaq-final-trading-day-123612599.html"
    ]
   },
   {

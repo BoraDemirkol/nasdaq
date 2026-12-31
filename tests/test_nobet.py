@@ -132,3 +132,12 @@ def test_disputed_market_is_marked_in_the_alarm():
     plain = " ".join(nobet.odds_alarms([event]).values())
     event["markets"][0]["umaResolutionStatus"] = "disputed"
     assert "itirazda" not in plain and "itirazda" in " ".join(nobet.odds_alarms([event]).values())
+
+
+def test_repeat_disputes_and_gossip_do_not_alarm():
+    event = odds(jump=-0.3)
+    assert nobet.odds_alarms([event], {"olasilik:cuba": "x"})
+    event["markets"][0]["umaResolutionStatus"] = "proposed"
+    assert nobet.odds_alarms([event]) and not nobet.odds_alarms([event], {"olasilik:cuba": "x"})
+    event["markets"][0] |= {"umaResolutionStatus": None, "question": "Will 4 affairs be reported?"}
+    assert not nobet.odds_alarms([event])

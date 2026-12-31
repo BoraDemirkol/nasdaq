@@ -30,6 +30,7 @@ REDDIT_MENTIONS, REDDIT_TIMES = 150, 4    # 24 saatteki anılma sayısı ve list
 # Sonuç önerilmiş ya da itirazdaysa fiyat yeni bir olayı değil, geçmiş bir olayın kurala uyup uymadığını yansıtabilir.
 DISPUTED = {"proposed": " Bahse sonuç önerilmiş; fiyat eski bir olay hakkındaki kural kararını yansıtıyor olabilir.",
             "disputed": " Bahsin sonucu itirazda; fiyat eski bir olay hakkındaki kural tartışmasını yansıtıyor olabilir."}
+GOSSIP = re.compile(r"\baffairs?\b|\bdating\b|\bdivorce|\bpregnan", re.I)   # özel hayat bahisleri piyasa haberi değildir
 TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "business", "tech", "ai"}
 KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
@@ -134,10 +135,13 @@ def watched(payload: dict) -> list[dict]:
     return events
 
 
-def odds_alarms(events: list[dict]) -> dict[str, str]:
+def odds_alarms(events: list[dict], sent: dict[str, str] = {}) -> dict[str, str]:
+    """Sonucu önerilmiş ya da itirazdaki bir bahis, olayı son iki günde bildirildiyse yeniden alarm vermez."""
     out = {}
     for e in events:
         for m in e.get("markets") or []:
+            if GOSSIP.search(m["question"]) or (m.get("umaResolutionStatus") in DISPUTED and f"olasilik:{e.get('slug')}" in sent):
+                continue
             jump = float(m.get("oneHourPriceChange") or 0)
             if abs(jump) >= ODDS_JUMP and float(m.get("volume24hr") or 0) >= ODDS_VOLUME:
                 now = float(m.get("lastTradePrice") or 0)
@@ -210,7 +214,7 @@ def main() -> None:
     move = attempt("Vadeli", lambda: futures_move(now, since - DELAY, state), None)
     alarms = price_alarm(move, posts)
     events = attempt("Polymarket", lambda: watched(json.loads(get(ODDS))), [])
-    alarms |= odds_alarms(events)
+    alarms |= odds_alarms(events, state.get("bildirilen", {}))
     for line in follow_up(events, state.get("bildirilen", {})):
         print("Takip:", line)
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})
