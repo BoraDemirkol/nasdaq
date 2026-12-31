@@ -210,6 +210,11 @@ def main() -> None:
     alarms |= odds_alarms(events)
     for line in follow_up(events, state.get("bildirilen", {})):
         print("Takip:", line)
+    for e in events:
+        if f"olasilik:{e.get('slug')}" in state.get("bildirilen", {}):
+            for m in e.get("markets") or []:
+                print("Ham:", {k: m.get(k) for k in ("question", "outcomes", "outcomePrices", "lastTradePrice", "bestBid", "bestAsk",
+                                                     "oneHourPriceChange", "oneDayPriceChange", "volume24hr", "closed", "umaResolutionStatus", "updatedAt")})
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})
     print(f"En sert hareket: {move and f'{100 * move[1]:+.2f}%'}; ilgili paylaşım: {len(posts)}; işaret: {alarms or 'yok'}")
 
