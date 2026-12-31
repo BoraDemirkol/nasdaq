@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 NEW_YORK = ZoneInfo("America/New_York")
 FUTURES = "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1d&interval=5m&includePrePost=true"
+BACKUP = FUTURES.replace("NQ=F", "QQQ")
 ODDS = "https://gamma-api.polymarket.com/events/keyset?closed=false&order=volume24hr&ascending=false&limit=100"
 REDDIT = "https://apewisdom.io/api/v1.0/filter/all-stocks/page/1"
 TRUMP = "https://www.trumpstruth.org/feed?limit=100"
@@ -33,6 +34,7 @@ QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yenid
 MAX_PER_DAY = 4
 ALARM_PR = 1
 MAX_LOOKBACK = timedelta(hours=3)
+MAX_AGE = timedelta(minutes=45)            # bundan eski fiyat donmuş sayılır
 DELAY = timedelta(minutes=20)              # Yahoo vadeli fiyatını yaklaşık 10 dakika geç verir, mumlar 5 dakikalıktır
 
 
@@ -51,6 +53,26 @@ def largest_move(payload: dict, since: datetime) -> tuple[datetime, float] | Non
     moves = [(t1, c1 / c0 - 1) for i, (t0, c0) in enumerate(points)
              for t1, c1 in points[i + 1:] if t1 - t0 <= WINDOW and t1 > since]
     return max(moves, key=lambda m: abs(m[1]), default=None)
+
+
+def last_price_time(payload: dict) -> datetime:
+    r = payload["chart"]["result"][0]
+    closes = r["indicators"]["quote"][0].get("close") or []
+    times = [t for t, c in zip(r.get("timestamp") or [], closes) if c]
+    return datetime.fromtimestamp(times[-1] if times else 0, timezone.utc)
+
+
+def price_data(now: datetime) -> dict:
+    """Vadeli fiyatları; Yahoo'da donduysa seans dışı saatlerde de işlem gören QQQ fonu."""
+    futures = json.loads(get(FUTURES))
+    if now - last_price_time(futures) <= MAX_AGE:
+        return futures
+    backup = json.loads(get(BACKUP))
+    if now - last_price_time(backup) <= MAX_AGE:
+        print("Vadeli fiyatı eski, QQQ kullanıldı")
+        return backup
+    print("::warning::Vadeli ve QQQ fiyatı eski; piyasa kapalı değilse sert hareket görülemez")
+    return futures
 
 
 def threshold(when: datetime) -> float:
@@ -153,7 +175,7 @@ def main() -> None:
             return default
 
     posts = attempt("Trump paylaşımları", lambda: market_posts(get(TRUMP), since - DELAY - WINDOW), [])
-    move = attempt("Vadeli", lambda: largest_move(json.loads(get(FUTURES)), since - DELAY), None)
+    move = attempt("Vadeli", lambda: largest_move(price_data(now), since - DELAY), None)
     alarms = price_alarm(move, posts)
     alarms |= attempt("Polymarket", lambda: odds_alarms(watched(json.loads(get(ODDS)))), {})
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})

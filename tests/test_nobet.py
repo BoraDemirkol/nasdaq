@@ -98,3 +98,13 @@ def test_delayed_prices_between_two_runs_are_not_missed(tmp_path, monkeypatch):
     assert len(fired) == 1 and "Nasdaq" in fired[0]
     nobet.main()
     assert len(fired) == 1
+
+
+def test_frozen_futures_fall_back_to_the_fund(monkeypatch):
+    frozen, live = futures(NIGHT - timedelta(hours=2), [100, 100]), futures(NIGHT - timedelta(minutes=20), [100, 98])
+    replies = {nobet.FUTURES: frozen, nobet.BACKUP: live}
+    monkeypatch.setattr(nobet, "get", lambda url: json.dumps(replies[url]).encode())
+    assert nobet.price_data(NIGHT) == live
+    replies[nobet.FUTURES] = live
+    replies[nobet.BACKUP] = None
+    assert nobet.price_data(NIGHT) == live
