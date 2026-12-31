@@ -27,6 +27,9 @@ WITH_POST = 0.8                           # aynı dakikalarda Trump piyasayı il
 WINDOW = timedelta(minutes=30)
 ODDS_JUMP, ODDS_VOLUME = 0.15, 250_000    # bir saatte 15 puan; 24 saatlik hacim, dolar
 REDDIT_MENTIONS, REDDIT_TIMES = 150, 4    # 24 saatteki anılma sayısı ve listenin geneline göre kat
+# Sonuç önerilmiş ya da itirazdaysa fiyat yeni bir olayı değil, geçmiş bir olayın kurala uyup uymadığını yansıtabilir.
+DISPUTED = {"proposed": " Bahse sonuç önerilmiş; fiyat eski bir olay hakkındaki kural kararını yansıtıyor olabilir.",
+            "disputed": " Bahsin sonucu itirazda; fiyat eski bir olay hakkındaki kural tartışmasını yansıtıyor olabilir."}
 TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "business", "tech", "ai"}
 KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
@@ -139,7 +142,7 @@ def odds_alarms(events: list[dict]) -> dict[str, str]:
             if abs(jump) >= ODDS_JUMP and float(m.get("volume24hr") or 0) >= ODDS_VOLUME:
                 now = float(m.get("lastTradePrice") or 0)
                 out[f"olasilik:{e.get('slug')}"] = (f"Polymarket, \"{m['question']}\": bir saatte "
-                                                    f"{100 * jump:+.0f} puan, şimdi %{100 * now:.0f}.")
+                                                    f"{100 * jump:+.0f} puan, şimdi %{100 * now:.0f}." + DISPUTED.get(m.get("umaResolutionStatus"), ""))
     return out
 
 
@@ -210,11 +213,6 @@ def main() -> None:
     alarms |= odds_alarms(events)
     for line in follow_up(events, state.get("bildirilen", {})):
         print("Takip:", line)
-    for e in events:
-        if f"olasilik:{e.get('slug')}" in state.get("bildirilen", {}):
-            for m in e.get("markets") or []:
-                print("Ham:", {k: m.get(k) for k in ("question", "outcomes", "outcomePrices", "lastTradePrice", "bestBid", "bestAsk",
-                                                     "oneHourPriceChange", "oneDayPriceChange", "volume24hr", "closed", "umaResolutionStatus", "updatedAt")})
     alarms |= attempt("Reddit", lambda: reddit_alarms(json.loads(get(REDDIT)), tickers()), {})
     print(f"En sert hareket: {move and f'{100 * move[1]:+.2f}%'}; ilgili paylaşım: {len(posts)}; işaret: {alarms or 'yok'}")
 

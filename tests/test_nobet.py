@@ -125,3 +125,10 @@ def test_follow_up_lists_only_alarmed_open_markets():
     events = [{"slug": "a", "markets": [{"question": "Q1", "lastTradePrice": 0.4}, {"question": "Q2", "closed": True}]},
               {"slug": "b", "markets": [{"question": "Q3", "lastTradePrice": 0.9}]}]
     assert nobet.follow_up(events, {"olasilik:a": "x"}) == ["Q1 %40"]
+
+
+def test_disputed_market_is_marked_in_the_alarm():
+    event = odds(jump=-0.84)
+    plain = " ".join(nobet.odds_alarms([event]).values())
+    event["markets"][0]["umaResolutionStatus"] = "disputed"
+    assert "itirazda" not in plain and "itirazda" in " ".join(nobet.odds_alarms([event]).values())
