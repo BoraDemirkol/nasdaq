@@ -154,7 +154,7 @@ def follow_up(events: list[dict], sent: dict[str, str]) -> list[str]:
     """Son iki günde alarm vermiş olayların güncel olasılıkları; günlüğe yazılır, alarm vermez."""
     return [f"{m['question']} %{100 * float(m.get('lastTradePrice') or 0):.0f}"
             for e in events if f"olasilik:{e.get('slug')}" in sent
-            for m in e.get("markets") or [] if not m.get("closed")]
+            for m in e.get("markets") or [] if not m.get("closed") and not GOSSIP.search(m["question"])]
 
 
 def reddit_alarms(payload: dict, tickers: set[str]) -> dict[str, str]:
