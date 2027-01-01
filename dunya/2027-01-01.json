@@ -1,0 +1,162 @@
+{
+ "kontrol": "2027-01-01T04:08+03:00",
+ "olaylar": [
+  {
+   "tur": "söylenti",
+   "baslik": "İran'ın güneyinde patlama sesleri, ABD saldırıyı yalanlıyor",
+   "onem": 3,
+   "ozet": "1 Ocak 02.00 civarında (Türkiye) Bender Abbas, Keşm Adası ve İsfahan'da patlama sesleri duyulduğu yazıldı. ABD ordusu kaynakları saldırı yapmadıklarını söyledi, İran'ın da haberleri yalanladığı bildirildi. Nedeni bilinmiyor.",
+   "kim": "Patlamaları İran medyası, yalanlamaları NewsNation, Al Arabiya ve Kan aktardı",
+   "izle": "Patlamaların nedeni ve 4 Ocak pazartesi 02.00 civarında (Türkiye) açılacak petrol vadelileri",
+   "sektorler": {
+    "uzay": 1,
+    "yari_iletken": -1,
+    "bulut_veri_merkezi": -1,
+    "ag_optik": -1
+   },
+   "kaynaklar": [
+    "https://iranintl.com/en/liveblog/202612267802",
+    "https://www.jpost.com/middle-east/iran-news/article-920017",
+    "https://aroundprague.cz/en/news/world/iran-explosion-reports-what-we-know-as-iranian-and-us-officials-deny-strikes"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Trump İran'a yeni büyük saldırıları tartıyor",
+   "onem": 3,
+   "ozet": "Trump 31 Aralık'ta Axios'a henüz karar vermediğini söyledi, karar günler içinde çıkabilir. Petrol yaklaşık %7 yükseldi, hisseler geriledi. İran topraklarına yeni bir saldırı bildiren haber bulunamadı. Polymarket'teki ateşkes bahsi eski olaylar yüzünden çöktü: New York Times, ABD uçaklarının son bir ayda Hürmüz kıyısındaki İran füze mevzilerini defalarca vurduğunu yazdı ve bahsin buna göre sonuçlanması istendi.",
+   "kim": "Trump (Axios'a) ve New York Times; saldırı ihtimalini ABD yetkilileri anlattı",
+   "izle": "Trump'ın kararı ve ABD ordusunun (CENTCOM) açıklaması",
+   "sektorler": {
+    "uzay": 1,
+    "yari_iletken": -1,
+    "bulut_veri_merkezi": -1,
+    "ag_optik": -1
+   },
+   "kaynaklar": [
+    "https://www.axios.com/2026/12/31/trump-iran-war-major-combat-decision",
+    "https://iranintl.com/en/liveblog/202612267802",
+    "https://financefeeds.com/why-is-the-stock-market-down-today-oil-jumps-6-and-the-10-year-yield-tops-5-1/",
+    "https://www.jfeed.com/news-world/polymarket-iran-ceasefire-odds-crash"
+   ]
+  },
+  {
+   "baslik": "ABD tahvil faizi %5,2'ye yaklaştı",
+   "onem": 3,
+   "ozet": "Fed tutanaklarında üyelerin neredeyse tamamı ek faiz artışı bekliyor. Petrolün yükselişi enflasyon kaygısını artırdı ve 10 yıllık faiz gün içinde %5,06'dan yaklaşık %5,19'a çıktı. Yüksek faiz, pahalı teknoloji hisselerini ve borçla büyüyen veri merkezlerini zorlar.",
+   "izle": "27 Ocak Fed toplantısı",
+   "sektorler": {
+    "bulut_veri_merkezi": -1,
+    "biyoinformatik": -1,
+    "yapay_zeka": -1
+   },
+   "kaynaklar": [
+    "https://thecompanychronicle.com/story/stocks-close-sp500-down-0-8-percent-fed-minutes-hike-vix-december-30-2026",
+    "https://www.coindesk.com/markets/2026/12/30/fomc-minutes-show-fed-going-full-hawk-nasdaq-sinks-to-session-low",
+    "https://financefeeds.com/why-is-the-stock-market-down-today-oil-jumps-6-and-the-10-year-yield-tops-5-1/"
+   ]
+  },
+  {
+   "baslik": "ABD rafine bakıra %15 gümrük vergisi getiriyor",
+   "onem": 2,
+   "ozet": "Vergi 1 Ocak'ta başlıyor, New York bakır vadelileri gece %18'e varan oranda yükseldi. Bakır, kablo ve trafo üreticilerinin ana girdisidir; maliyetleri artabilir.",
+   "sektorler": {
+    "elektrik_ekipman": -1
+   },
+   "izle": "Üreticilerin maliyeti fiyatlara yansıtıp yansıtamadığı",
+   "kaynaklar": [
+    "https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-31-dow-sp-500-nasdaq-final-trading-day-123612599.html"
+   ]
+  },
+  {
+   "baslik": "Küba ABD ile diplomatik ilişkilerini kesti",
+   "onem": 2,
+   "ozet": "28 Aralık'taki ABD saldırısının ardından geldi. Trump, Küba karşılık verirse çok ağır yanıt verileceğini söyledi.",
+   "izle": "Küba'nın karşılık verip vermeyeceği",
+   "sektorler": {
+    "uzay": 1
+   },
+   "kaynaklar": [
+    "https://www.aa.com.tr/en/world/morning-briefing-dec-29-2026/4174163",
+    "https://www.cbsnews.com/news/cuba-us-military-strikes/"
+   ]
+  },
+  {
+   "baslik": "ABD'nin Çin'e çip kısıtlaması 1 Ocak'ta yasalaşıyor",
+   "onem": 3,
+   "ozet": "Kongre'nin oy birliğiyle geçirdiği yasa Nvidia'nın Blackwell çiplerinin Çin'e satışını yasaklıyor ve çip üretim makinelerinin ihracatını sıkılaştırıyor. Trump 27 Aralık'ta imzalamayacağını ama yasalaşmasına izin vereceğini söyledi. Çin karşılık vereceğini açıkladı; nadir toprak elementlerini kısıtlaması en çok konuşulan ihtimal.",
+   "izle": "1 Ocak'ta yürürlüğe girmesi ve Çin'in yanıtı",
+   "sektorler": {
+    "yari_iletken": -1,
+    "depolama_sunucu": -1,
+    "ag_optik": -1,
+    "bulut_veri_merkezi": -1
+   },
+   "kaynaklar": [
+    "https://www.clickondetroit.com/news/politics/2026/12/27/trump-says-he-wont-sign-chips-export-control-bill-but-it-can-become-law-without-him/",
+    "https://us.plus500.com/en/newsandmarketinsights/28-december-week-ahead-us-chip-export-law-china-fed-minutes"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Trump, çip yasasının Çin'in Tayvan'a saldırısını \"kaçınılmaz\" yapacağını söylemiş",
+   "onem": 3,
+   "ozet": "Trump adına Cumhuriyetçi vekillere gönderilen bir mesajda bu uyarı yer alıyor. Dünyadaki gelişmiş çiplerin çoğu Tayvan'da üretildiği için gerilim çip hisselerini doğrudan etkiler. Beyaz Saray yasayı yalnızca \"gereksiz müdahale\" diye niteledi.",
+   "kim": "Axios mesajın tam metnine ulaştı (27 Aralık), WSJ de yazdı",
+   "olasilik": "Polymarket'te Çin'in 2027 sonuna kadar Tayvan'ı işgali %8 (27 Aralık)",
+   "izle": "Pekin ve Taipei'den gelecek açıklamalar",
+   "sektorler": {
+    "yari_iletken": -1,
+    "depolama_sunucu": -1,
+    "uzay": 1
+   },
+   "kaynaklar": [
+    "https://www.axios.com/2026/12/27/trump-china-taiwan-invasion",
+    "https://qz.com/trump-chip-export-bill-taiwan-attack-warning-122826",
+    "https://polymarket.com/event/will-china-invade-taiwan-by-december-31-2027"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Çin nadir toprak ihracatını tamamen yasaklamayı tartışıyor",
+   "onem": 3,
+   "ozet": "Çip yasası yürürlüğe girerse misilleme olarak düşünülüyor. Nadir topraklar çip makinelerinde, motorlarda ve savunma sanayisinde kullanılıyor. Karar verilip verilmediği bilinmiyor.",
+   "kim": "Reuters, konuyu bilen iki kişiye dayanarak (23 Aralık)",
+   "izle": "1 Ocak sonrası Çin Ticaret Bakanlığı açıklaması",
+   "sektorler": {
+    "yari_iletken": -1,
+    "elektrik_ekipman": -1,
+    "uzay": -1
+   },
+   "kaynaklar": [
+    "https://finance.yahoo.com/economy/policy/articles/china-weighs-rare-earth-export-092512309.html"
+   ]
+  },
+  {
+   "tur": "söylenti",
+   "baslik": "Intel, Çinli devlerden 20 milyar doları aşan çip sözü almış",
+   "onem": 2,
+   "ozet": "ByteDance, Alibaba ve Tencent'in 2 milyondan fazla Crescent Island çipi için söz verdiği yazıldı. Haberde kesin sipariş olup olmadığı çelişkili, yeni çip yasasının satışı engelleyip engellemeyeceği de belli değil.",
+   "kim": "Reuters, konuyu bilen üç kişiye dayanarak (22 Aralık)",
+   "izle": "Yasanın Crescent Island'ı kapsayıp kapsamadığı",
+   "sektorler": {
+    "yari_iletken": 0
+   },
+   "kaynaklar": [
+    "https://finance.yahoo.com/technology/ai/articles/exclusive-intel-wins-major-china-063206159.html"
+   ]
+  },
+  {
+   "baslik": "Grok 5 sınırlı deneme sürümü olarak çıktı",
+   "onem": 1,
+   "ozet": "Musk'ın yapay zeka modeli 31 Aralık'ta üst paket aboneleri ve davetlilere açıldı. Genel sürüm tarihi açıklanmadı.",
+   "sektorler": {
+    "yapay_zeka": 0
+   },
+   "izle": "Genel sürüm tarihi",
+   "kaynaklar": [
+    "https://9to5mac.com/2026/12/31/grok-5-beta-access/"
+   ]
+  }
+ ]
+}
