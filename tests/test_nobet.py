@@ -141,3 +141,9 @@ def test_repeat_disputes_and_gossip_do_not_alarm():
     assert nobet.odds_alarms([event]) and not nobet.odds_alarms([event], {"olasilik:cuba": "x"})
     event["markets"][0] |= {"umaResolutionStatus": None, "question": "Will 4 affairs be reported?"}
     assert not nobet.odds_alarms([event])
+
+
+def test_tweet_count_bets_do_not_alarm():
+    event = odds(jump=0.49)
+    event["markets"][0]["question"] = "Will Elon Musk post 360-379 tweets from December 25 to January 1, 2027?"
+    assert not nobet.odds_alarms([event])

@@ -30,7 +30,7 @@ REDDIT_MENTIONS, REDDIT_TIMES = 150, 4    # 24 saatteki anılma sayısı ve list
 # Sonuç önerilmiş ya da itirazdaysa fiyat yeni bir olayı değil, geçmiş bir olayın kurala uyup uymadığını yansıtabilir.
 DISPUTED = {"proposed": " Bahse sonuç önerilmiş; fiyat eski bir olay hakkındaki kural kararını yansıtıyor olabilir.",
             "disputed": " Bahsin sonucu itirazda; fiyat eski bir olay hakkındaki kural tartışmasını yansıtıyor olabilir."}
-GOSSIP = re.compile(r"\baffairs?\b|\bdating\b|\bdivorce|\bpregnan", re.I)   # özel hayat bahisleri piyasa haberi değildir
+GOSSIP = re.compile(r"\btweets?\b|\btruth social posts?\b|\baffairs?\b|\bdating\b|\bdivorce|\bpregnan", re.I)   # özel hayat ve paylaşım sayısı bahisleri piyasa haberi değildir
 TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "business", "tech", "ai"}
 KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
