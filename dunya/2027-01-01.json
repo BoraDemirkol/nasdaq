@@ -1,5 +1,5 @@
 {
- "kontrol": "2027-01-01T21:31+03:00",
+ "kontrol": "2027-01-01T23:50+03:00",
  "olaylar": [
   {
    "tur": "söylenti",
@@ -24,8 +24,8 @@
    "tur": "söylenti",
    "baslik": "Trump İran'a yeni büyük saldırıları tartıyor",
    "onem": 3,
-   "ozet": "Trump perşembe günü İsrail Başbakanı Eisenkot ile İran'ı görüştü ve 1 Ocak'ta güvenlik ekibini yeniden toplaması bekleniyor. Karar verilmedi; Trump perşembe gecesi \"yakın bir şey yok\" dedi. İngiltere, güvenlik gerekçesiyle Tahran'daki personelini geçici olarak çekti. İsrail'in olası ABD saldırılarına katılması bekleniyor. Saldırı haberleri petrolü 31 Aralık'ta yaklaşık %7 yükseltti, hisseleri düşürdü.",
-   "kim": "Axios, ABD ve İsrail yetkililerine dayanarak",
+   "ozet": "İsrail'in Channel 12 kanalı, Trump'ın İran'a saldırı kararını saatler içinde verebileceğini ve İsrail'in en yüksek alarmda olduğunu bildirdi. Trump saldırırsa İsrail'in de katılması bekleniyor. İngiltere Tahran'daki personelini geçici olarak çekti. Karar açıklanmadı, yeni bir saldırı da doğrulanmadı. Bu risk petrolü 31 Aralık'ta yaklaşık %7 yükseltti, hisseleri düşürdü.",
+   "kim": "Channel 12 (Times of Israel aktardı) ve ABD yetkililerine dayanarak Axios",
    "izle": "Güvenlik toplantısından çıkacak karar ve 4 Ocak pazartesi 02.00 civarında (Türkiye) açılacak vadeliler",
    "sektorler": {
     "uzay": 1,
@@ -34,11 +34,12 @@
     "ag_optik": -1
    },
    "kaynaklar": [
+    "https://www.timesofisrael.com/liveblog_entry/report-israel-on-maximal-alert-ahead-of-trump-decision-on-iran-israel-would-participate-if-he-goes-ahead/",
     "https://www.axios.com/2027/01/01/scoop-eisenkot-call-iran-strikes",
     "https://www.roic.ai/news/trump-israeli-pm-eisenkot-discuss-iran-as-strike-decision-looms-01-01-2027",
     "https://www.jpost.com/international/article-920024"
    ],
-   "olasilik": "Polymarket: İsrail-İran ateşkesinin 2 Ocak'ı atlatması 21.30'da %57, sabah %82 idi"
+   "olasilik": "Polymarket: ABD-İran ateşkesinin 2 Ocak'ı atlatması 23.49'da %33, bir saat önce yaklaşık %52"
   },
   {
    "baslik": "ABD tahvil faizi %5,2'ye yaklaştı",

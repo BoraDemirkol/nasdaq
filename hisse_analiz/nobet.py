@@ -35,7 +35,7 @@ TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "busi
 KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
 QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yeniden alarm vermez
-MAX_PER_DAY = 4
+MAX_PER_DAY = 6                           # sert fiyat hareketi bu sınıra takılmaz
 ALARM_PR = 1
 MAX_LOOKBACK = timedelta(hours=3)
 SAMPLE_GAP = timedelta(minutes=75)         # mum yokken Yahoo son fiyatı saatte bir yeniler
@@ -172,7 +172,7 @@ def fresh(alarms: dict[str, str], sent: dict[str, str], now: datetime) -> dict[s
     """Yakın zamanda bildirilenleri ve günlük sınırı aşanları ayıkla."""
     times = [datetime.fromisoformat(t) for t in sent.values()]
     if len({t for t in times if now - t < timedelta(days=1)}) >= MAX_PER_DAY:
-        return {}
+        alarms = {k: v for k, v in alarms.items() if k == "fiyat"}
     return {k: v for k, v in alarms.items() if k not in sent or now - datetime.fromisoformat(sent[k]) >= QUIET}
 
 

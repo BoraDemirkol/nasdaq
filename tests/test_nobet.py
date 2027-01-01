@@ -73,7 +73,8 @@ def test_repeats_and_daily_limit_are_silent():
     ago = lambda h: (NIGHT - timedelta(hours=h)).isoformat()
     assert nobet.fresh({"fiyat": "x"}, {"fiyat": ago(1)}, NIGHT) == {}
     assert nobet.fresh({"fiyat": "x"}, {"fiyat": ago(5)}, NIGHT)
-    assert nobet.fresh({"yeni": "x"}, {str(h): ago(h) for h in (2, 6, 10, 14)}, NIGHT) == {}
+    full = {str(h): ago(h) for h in range(2, 2 + 2 * nobet.MAX_PER_DAY, 2)}
+    assert nobet.fresh({"yeni": "x", "fiyat": "y"}, full, NIGHT) == {"fiyat": "y"}
 
 
 def test_ticker_list_matches_the_config():
