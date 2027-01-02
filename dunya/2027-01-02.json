@@ -1,44 +1,40 @@
 {
- "kontrol": "2027-01-02T01:36+03:00",
+ "kontrol": "2027-01-02T13:22+03:00",
  "olaylar": [
   {
-   "tur": "söylenti",
-   "baslik": "İran'ın güneyinde patlama sesleri, ABD saldırıyı yalanlıyor",
+   "baslik": "ABD ve İsrail İran'a yeniden büyük saldırı başlattı",
    "onem": 3,
-   "ozet": "1 Ocak 02.00 civarında (Türkiye) Bender Abbas, Keşm Adası ve İsfahan'da patlama sesleri duyulduğu yazıldı. ABD ordusu kaynakları saldırı yapmadıklarını söyledi, İran'ın da haberleri yalanladığı bildirildi. Nedeni bilinmiyor.",
-   "kim": "Patlamaları İran medyası, yalanlamaları NewsNation, Al Arabiya ve Kan aktardı",
-   "izle": "Patlamaların nedeni ve 4 Ocak pazartesi 02.00 civarında (Türkiye) açılacak petrol vadelileri",
+   "ozet": "Saldırılar 2 Ocak 01.40 civarında (Türkiye) başladı; Tahran, İsfahan ve Meşhed dahil çok sayıda kent vuruldu. İsrail uzun sürecek bir harekata hazır olduğunu söylüyor. İran, İsrail'e ve Körfez'deki ABD hedeflerine füze attı. Hürmüz Boğazı kapalı, petrol tankerlerinin Körfez limanlarına yanaşması yasaklandı. WTI petrolü hafta sonu işlemlerinde yaklaşık %8 yükseldi.",
    "sektorler": {
     "uzay": 1,
     "yari_iletken": -1,
     "bulut_veri_merkezi": -1,
-    "ag_optik": -1
+    "ag_optik": -1,
+    "depolama_sunucu": -1,
+    "elektrik_uretim": -1
    },
+   "izle": "Körfez petrol tesislerinin vurulup vurulmadığı ve 4 Ocak 02.00'de (Türkiye) açılacak vadeliler",
    "kaynaklar": [
-    "https://iranintl.com/en/liveblog/202612267802",
-    "https://www.jpost.com/middle-east/iran-news/article-920017",
-    "https://aroundprague.cz/en/news/world/iran-explosion-reports-what-we-know-as-iranian-and-us-officials-deny-strikes"
+    "https://www.aljazeera.com/news/2027/1/2/us-and-israel-attack-iran-again-what-we-know-so-far",
+    "https://www.axios.com/2027/01/01/us-strikes-iran-major-combat",
+    "https://unbiasedheadlines.com/article/wti-crude-futures-jump-nearly-8-in-weekend-trading-after-us-israeli-strikes"
    ]
   },
   {
    "tur": "söylenti",
-   "baslik": "Trump İran'a saldırıları yeniden başlatmaya karar vermiş",
+   "baslik": "İran'ın dini lideri Mücteba Hamaney öldürülmüş olabilir",
    "onem": 3,
-   "ozet": "New York Post'a konuşan kaynaklara göre Trump karar verdi, zamanı belli değil. Beyaz Saray doğrulamadı ve saldırı emri açıklanmadı. İran'a yakın Irak ajansları ülkenin kuzeyinde yoğun ABD savaş uçağı hareketi bildirdi. Saldırılar başlarsa İsrail birkaç gün veya daha uzun sürmesini bekliyor. Trump daha önce planlanan saldırıları son anda durdurmuştu.",
-   "kim": "New York Post, adı açıklanmayan kaynaklara dayanarak; Jerusalem Post ve Times of Israel aktardı",
-   "izle": "Güvenlik toplantısından çıkacak karar ve 4 Ocak pazartesi 02.00 civarında (Türkiye) açılacak vadeliler",
+   "ozet": "İsrail, Meşhed'deki saldırıda öldüğüne inandığını ABD'ye bildirdi. Trump ihtimali %50 ile %70 arasında gördüğünü söyledi. İran doğrulamadı.",
+   "kim": "Axios, İsrail ve ABD yetkililerine dayanarak",
+   "olasilik": "Polymarket: 31 Ocak'a kadar İran'da yönetim değişikliği 13.21'de %56, bir saat önce yaklaşık %74",
    "sektorler": {
-    "uzay": 1,
-    "yari_iletken": -1,
-    "bulut_veri_merkezi": -1,
-    "ag_optik": -1
+    "uzay": 0
    },
+   "izle": "İran'ın resmî açıklaması",
    "kaynaklar": [
-    "https://www.jpost.com/middle-east/iran-news/article-920066",
-    "https://www.timesofisrael.com/liveblog_entry/report-trump-has-made-up-his-mind-in-favor-of-ordering-strikes-on-iran",
-    "https://www.newsbeep.com/866607/"
-   ],
-   "olasilik": "Polymarket: İsrail-İran ateşkesinin 2 Ocak'ı atlatması 01.36'da %17; İran'da yönetim değişikliği (31 Ocak'a kadar) %40"
+    "https://bnonews.com/index.php/2027/01/israel-tells-u-s-it-believes-irans-supreme-leader-mojtaba-khamenei-was-killed-axios/",
+    "https://www.aljazeera.com/news/2027/1/2/us-and-israel-attack-iran-again-what-we-know-so-far"
+   ]
   },
   {
    "baslik": "ABD tahvil faizi %5,2'ye yaklaştı",

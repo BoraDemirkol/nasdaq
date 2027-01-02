@@ -34,6 +34,7 @@ GOSSIP = re.compile(r"\btweets?\b|\btruth social posts?\b|\baffairs?\b|\bdating\
 TOPICS = {"politics", "geopolitics", "world", "economy", "fed", "finance", "business", "tech", "ai"}
 KEYWORDS = re.compile(r"tariff|china|taiwan|chip|semiconductor|nvidia|\bfed\b|federal reserve|interest rate|strike|"
                       r"missile|military|\bwar\b|iran|cuba|russia|sanction|\boil\b|stock market|ceasefire", re.I)
+SETTLED = 0.03                            # olasılık buna ya da tersine inince olay gerçekleşmiş sayılır
 QUIET = timedelta(hours=4)                # aynı işaret bu süre içinde yeniden alarm vermez
 MAX_PER_DAY = 6                           # sert fiyat hareketi bu sınıra takılmaz
 ALARM_PR = 1
@@ -145,7 +146,9 @@ def odds_alarms(events: list[dict], sent: dict[str, str] = {}) -> dict[str, str]
             jump = float(m.get("oneHourPriceChange") or 0)
             if abs(jump) >= ODDS_JUMP and float(m.get("volume24hr") or 0) >= ODDS_VOLUME:
                 now = float(m.get("lastTradePrice") or 0)
-                out[f"olasilik:{e.get('slug')}"] = (f"Polymarket, \"{m['question']}\": bir saatte "
+                # Olay gerçekleşince ilk düşüş için başlayan sessizlik süresi kesin sonucu gizlemesin.
+                settled = not m.get("umaResolutionStatus") and not SETTLED <= now <= 1 - SETTLED
+                out[f"olasilik:{e.get('slug')}" + (":kesin" if settled else "")] = (f"Polymarket, \"{m['question']}\": bir saatte "
                                                     f"{100 * jump:+.0f} puan, şimdi %{100 * now:.0f}." + DISPUTED.get(m.get("umaResolutionStatus"), ""))
     return out
 
@@ -153,7 +156,7 @@ def odds_alarms(events: list[dict], sent: dict[str, str] = {}) -> dict[str, str]
 def follow_up(events: list[dict], sent: dict[str, str]) -> list[str]:
     """Son iki günde alarm vermiş olayların güncel olasılıkları; günlüğe yazılır, alarm vermez."""
     return [f"{m['question']} %{100 * float(m.get('lastTradePrice') or 0):.0f}"
-            for e in events if f"olasilik:{e.get('slug')}" in sent
+            for e in events if f"olasilik:{e.get('slug')}" in sent or f"olasilik:{e.get('slug')}:kesin" in sent
             for m in e.get("markets") or [] if not m.get("closed") and not GOSSIP.search(m["question"])]
 
 
@@ -172,7 +175,7 @@ def fresh(alarms: dict[str, str], sent: dict[str, str], now: datetime) -> dict[s
     """Yakın zamanda bildirilenleri ve günlük sınırı aşanları ayıkla."""
     times = [datetime.fromisoformat(t) for t in sent.values()]
     if len({t for t in times if now - t < timedelta(days=1)}) >= MAX_PER_DAY:
-        alarms = {k: v for k, v in alarms.items() if k == "fiyat"}
+        alarms = {k: v for k, v in alarms.items() if k == "fiyat" or k.endswith(":kesin")}
     return {k: v for k, v in alarms.items() if k not in sent or now - datetime.fromisoformat(sent[k]) >= QUIET}
 
 

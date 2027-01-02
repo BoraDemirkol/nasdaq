@@ -25,6 +25,8 @@ Alarm, 1 numaralı çekme isteğine `github-actions` yorumu olarak gelir. Yorumd
    Alarm yalnızca bahis olasılığıysa ve bahsin sonucu itirazdaysa ya da farklı tarihlerin olasılıkları çelişiyorsa bunu
    olay kanıtı sayma; günlükteki "Takip:" satırlarına bak.
 3. `hisse-analiz gece` (ABD borsası açıksa `hisse-analiz tara`) çalıştır, testler geçerse main dalına yükle.
+   Haberler bahis olasılığından 10-20 dakika geride kalabilir. Saldırı gibi bir olay "an meselesi" ise ve olasılık keskin
+   düşüyorsa "saldırı yok" deyip bırakma: 20 dakika sonrasına bir kontrol kur, haber çıkarsa önceki mesajı düzelt.
 4. Yanıtı "Ani olay taraması" ve Türkiye saatiyle aç, 100 kelimeyi geçme: ne oldu, haber mi söylenti mi ve kim yazdı,
    sektörler ve güçlü adaylar ne kadar oynadı, alım planı değişiyor mu. Neden bulunamadıysa söyle, uydurma.
    Aynı olay daha önce bildirildiyse yazma.

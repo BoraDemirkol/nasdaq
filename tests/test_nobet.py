@@ -148,3 +148,16 @@ def test_tweet_count_bets_do_not_alarm():
     event = odds(jump=0.49)
     event["markets"][0]["question"] = "Will Elon Musk post 360-379 tweets from December 25 to January 1, 2027?"
     assert not nobet.odds_alarms([event])
+
+
+def test_settled_odds_break_the_quiet_period():
+    event = odds(jump=-0.37)
+    event["markets"][0]["lastTradePrice"] = 0.17
+    first = nobet.odds_alarms([event])
+    sent = {k: NIGHT.isoformat() for k in first}
+    event["markets"][0]["lastTradePrice"] = 0.004
+    later = NIGHT + timedelta(minutes=15)
+    second = nobet.fresh(nobet.odds_alarms([event], sent), sent, later)
+    assert list(second) == ["olasilik:cuba:kesin"]
+    sent |= {k: later.isoformat() for k in second}
+    assert not nobet.fresh(nobet.odds_alarms([event], sent), sent, later + timedelta(minutes=15))
